@@ -25,11 +25,27 @@
         header { 
             text-align: center; 
             padding: 30px 0; 
+            position: relative;
         }
         header h1 { font-size: 2rem; color: #00ffcc; text-shadow: 0 0 15px rgba(0,255,204,0.4); }
         header p { opacity: 0.8; margin-top: 5px; }
         
-        .buscador, .agregar-foto, .pago {
+        .boton-carrito{
+            position:absolute;
+            right:20px;
+            top:50%;
+            transform:translateY(-50%);
+            background:#00ffcc;
+            color:#0f2027;
+            padding:10px 16px;
+            border-radius:8px;
+            font-weight:bold;
+            cursor:pointer;
+            transition: all 0.3s;
+        }
+        .boton-carrito:hover { transform: translateY(-5px); box-shadow: 0 5px 15px rgba(0,255,204,0.4); }
+        
+        .buscador, .agregar-foto, .pago, .inscripcion {
             background: rgba(255,255,255,0.1);
             padding: 30px;
             border-radius: 15px;
@@ -38,12 +54,12 @@
             border: 1px solid rgba(255,255,255,0.2);
         }
         .buscador, .agregar-foto { text-align: center; }
-        .buscador h2, .pago h3, .agregar-foto h3 { 
+        .buscador h2, .pago h3, .agregar-foto h3, .inscripcion h3 { 
             color: #00ffcc; 
             margin-bottom: 20px;
             font-size: 1.3rem;
         }
-        input#numCorredor, input#numeroCorredor, input#nombreArchivo {
+        input#numCorredor, input#numeroCorredor, input#nombreArchivo, input#nombreCorredor, input#correoCorredor {
             font-size: 1.2rem;
             text-align: center;
             padding: 15px !important;
@@ -206,6 +222,74 @@
             transform: none;
         }
         .contenido-agregar { display: none; }
+        
+        /* 🛒 MODAL CARRITO */
+        .modal-carrito{
+            display:none;
+            position:fixed;
+            top:0;
+            left:0;
+            width:100%;
+            height:100%;
+            background:rgba(0,0,0,0.7);
+            z-index:999;
+            align-items:center;
+            justify-content:center;
+        }
+        .contenido-carrito{
+            background:linear-gradient(135deg, #203a43, #2c5364);
+            border:1px solid rgba(0,255,204,0.3);
+            width:90%;
+            max-width:500px;
+            padding:2rem;
+            border-radius:12px;
+            color:white;
+        }
+        .contenido-carrito h3 { color: #00ffcc; text-align:center; margin-bottom:20px; }
+        .item-carrito{
+            display:flex;
+            justify-content:space-between;
+            padding:12px 0;
+            border-bottom:1px solid rgba(255,255,255,0.1);
+            align-items:center;
+        }
+        .btn-eliminar {
+            background:#ff6b6b;
+            padding:6px 12px;
+            font-size:0.85rem;
+            margin:0;
+        }
+        .btn-eliminar:hover { background:#ff5252; }
+        .total-carrito {
+            text-align:right;
+            font-size:1.3rem;
+            font-weight:bold;
+            color:#00ffcc;
+            margin-top:15px;
+        }
+        .datos-pago {
+            background:rgba(0,0,0,0.3);
+            padding:15px;
+            border-radius:8px;
+            margin:15px 0;
+            font-size:0.9rem;
+        }
+        .btn-pagar {
+            background:#00cc99;
+            width:100%;
+            font-size:1rem;
+            margin-top:15px;
+        }
+        .btn-pagar:hover { background:#00b386; }
+        .btn-cerrar-modal {
+            background:transparent;
+            border:1px solid #00ffcc;
+            color:#00ffcc;
+            width:100%;
+            margin-top:10px;
+        }
+        .btn-cerrar-modal:hover { background:rgba(0,255,204,0.1); }
+        .vacio { text-align:center; opacity:0.7; padding:20px; }
     </style>
 </head>
 <body>
@@ -214,6 +298,7 @@
     <header>
         <h1>🏃 ENCUENTRA A TU CORREDOR</h1>
         <p>Escribe tu número y ve tus fotos</p>
+        <div class="boton-carrito" onclick="abrirCarrito()">🛒 Inscripciones (<span id="contador-carrito">0</span>)</div>
     </header>
 
     <!-- 🔍 BUSCADOR DE FOTOS — PÚBLICO, SIEMPRE VISIBLE -->
@@ -223,6 +308,17 @@
         <br><br>
         <button onclick="buscarCorredor()">Buscar Fotos</button>
         <p class="instruccion">Escribe el número del corredor y pulsa Buscar</p>
+    </div>
+
+    <!-- 📝 INSCRIPCIÓN AL CARRITO -->
+    <div class="inscripcion">
+        <h3>📝 Inscribirse en la Carrera</h3>
+        <input type="text" id="nombreCorredor" placeholder="Tu nombre completo">
+        <input type="email" id="correoCorredor" placeholder="Tu correo electrónico">
+        <input type="number" id="numCorredorInscripcion" placeholder="Tu número de corredor" min="1">
+        <p style="margin:10px 0; font-size:1.1rem;">💰 Precio de inscripción: <strong style="color:#00ffcc;">$350.00 MXN</strong></p>
+        <button onclick="agregarInscripcion()">🛒 Agregar al Carrito</button>
+        <p class="instruccion">Al dar clic, se agregará tu inscripción al carrito de compras</p>
     </div>
 
     <!-- 📸 TARJETA CON FOTOS DEL CORREDOR -->
@@ -247,14 +343,14 @@
 
     <!-- 💳 FORMAS DE PAGO -->
     <div class="pago">
-        <h3>💳 Formas de Pago — Inscripción</h3>
+        <h3>💳 Formas de Pago — Referencias</h3>
         <div class="metodo">
             <strong>💳 Tarjeta de Crédito / Débito</strong>
-            <p>Paga con cualquier tarjeta VISA, Mastercard o AMEX de forma segura.</p>
+            <p>Paga con cualquier tarjeta VISA, Mastercard o AMEX de forma segura desde tu carrito.</p>
         </div>
         <div class="metodo">
             <strong>🏦 Transferencia Bancaria — BBVA México</strong>
-            <p>Banco: MERCADO PAGO | CLABE:722969016264355849</p>
+            <p>Banco: MERCADO PAGO | CLABE: 722969016264355849</p>
         </div>
         <div class="metodo">
             <strong>📱 BENEFICIARIO</strong>
@@ -281,7 +377,7 @@
             <input type="number" id="numeroCorredor" placeholder="Ej: 1" min="1">
             
             <label>📁 Nombre del archivo en GitHub:</label>
-            <input type="text" id="nombreArchivo" placeholder="Ej: Leo-Messi-PNG-Imagen-Argentina-Sport-Renders.png">
+            <input type="text" id="nombreArchivo" placeholder="Ej: foto-corredor-1.jpg">
             
             <br>
             <button onclick="agregarFoto()">✅ Agregar Foto</button>
@@ -298,7 +394,113 @@
     </div>
 </div>
 
+<!-- 🛒 MODAL DEL CARRITO -->
+<div class="modal-carrito" id="modalCarrito">
+    <div class="contenido-carrito">
+        <h3>🛒 Tu Carrito de Inscripciones</h3>
+        <div id="listaCarrito"></div>
+        <div class="total-carrito">Total: $<span id="totalCarrito">0</span> MXN</div>
+        
+        <div class="datos-pago">
+            <strong>💳 Datos de Transferencia:</strong><br>
+            Banco: MERCADO PAGO<br>
+            CLABE: 722969016264355849<br>
+            Beneficiario: JORDANA VELAZQUEZ LOPEZ
+        </div>
+        
+        <button class="btn-pagar" onclick="alert('✅ ¡Gracias por tu inscripción! Envíanos tu comprobante por WhatsApp y confirma tu número de corredor.');">✅ Ya realicé mi pago</button>
+        <button class="btn-cerrar-modal" onclick="cerrarCarrito()">Cerrar</button>
+        <button class="btn-eliminar" style="width:100%;" onclick="vaciarCarrito()">Vaciar Carrito</button>
+    </div>
+</div>
+
 <script>
+// 🛒 CARRITO
+let carrito = [];
+const PRECIO_INSCRIPCION = 350;
+
+function actualizarCarrito(){
+    document.getElementById('contador-carrito').textContent = carrito.length;
+}
+
+function agregarInscripcion(){
+    const nombre = document.getElementById('nombreCorredor').value.trim();
+    const correo = document.getElementById('correoCorredor').value.trim();
+    const numero = document.getElementById('numCorredorInscripcion').value;
+    
+    if(!nombre || !correo || !numero){
+       
+        alert('⚠️ Por favor completa todos los campos: nombre, correo y número');
+        return;
+    }
+
+    carrito.push({ 
+        nombre, 
+        correo, 
+        numero, 
+        precio: PRECIO_INSCRIPCION 
+    });
+    
+    actualizarCarrito();
+    
+    // Limpiar campos
+    document.getElementById('nombreCorredor').value = '';
+    document.getElementById('correoCorredor').value = '';
+    document.getElementById('numCorredorInscripcion').value = '';
+    
+    alert('✅ ¡Inscripción agregada al carrito! Revisa tu carrito para completar el pago');
+}
+
+function abrirCarrito(){
+    const modal = document.getElementById('modalCarrito');
+    const lista = document.getElementById('listaCarrito');
+    const totalElement = document.getElementById('totalCarrito');
+    let total = 0;
+    
+    lista.innerHTML = '';
+    
+    if(carrito.length === 0){
+        lista.innerHTML = '<p class="vacio">🛒 Tu carrito está vacío</p>';
+    } else {
+        carrito.forEach((item, indice) => {
+            lista.innerHTML += `
+                <div class="item-carrito">
+                    <div>
+                        <strong>${item.nombre}</strong><br>
+                        <small>#${item.numero} — ${item.correo}</small>
+                    </div>
+                    <div style="text-align:right;">
+                        <div>$${item.precio.toLocaleString()} MXN</div>
+                        <button class="btn-eliminar" onclick="eliminarDelCarrito(${indice})">✕</button>
+                    </div>
+                </div>
+            `;
+            total += item.precio;
+        });
+    }
+    
+    totalElement.textContent = total.toLocaleString();
+    modal.style.display = 'flex';
+}
+
+function cerrarCarrito(){
+    document.getElementById('modalCarrito').style.display = 'none';
+}
+
+function eliminarDelCarrito(indice){
+    carrito.splice(indice, 1);
+    actualizarCarrito();
+    abrirCarrito();
+}
+
+function vaciarCarrito(){
+    if(confirm('¿Seguro que quieres vaciar el carrito?')){
+        carrito = [];
+        actualizarCarrito();
+        abrirCarrito();
+    }
+}
+
 // 🔐 CREDENCIALES DE ACCESO
 const USUARIO_PERMITIDO = "admin";
 const CONTRASENA_PERMITIDA = "corredores2026";
@@ -433,24 +635,22 @@ async function buscarCorredor() {
             galeria.innerHTML = '<p style="text-align:center; opacity:0.7;">📷 Aún no hay fotos para este corredor</p>';
         } else {
             fotos.forEach((url, i) => {
-    const contenedor = document.createElement('div');
-    const img = document.createElement('img');
-    
-    img.src = url;
-    img.alt = `Foto ${i + 1}`;
-    img.loading = 'lazy';
-    
-    img.onload = function() {
-        contenedor.appendChild(img);
-        galeria.appendChild(contenedor);
-    };
-    
-    img.onerror = function() {
-        // ❌ No hacemos nada — simplemente ignoramos la imagen que falló
-        console.warn(`⚠️ No se pudo cargar la foto ${i + 1}: ${url}`);
-    };
-});
-
+                const contenedor = document.createElement('div');
+                const img = document.createElement('img');
+                
+                img.src = url;
+                img.alt = `Foto ${i + 1}`;
+                img.loading = 'lazy';
+                
+                img.onload = function() {
+                    contenedor.appendChild(img);
+                    galeria.appendChild(contenedor);
+                };
+                
+                img.onerror = function() {
+                    console.warn(`⚠️ No se pudo cargar la foto ${i + 1}: ${url}`);
+                };
+            });
         }
 
         tarjeta.style.display = 'block';
@@ -465,7 +665,6 @@ async function buscarCorredor() {
 
 </body>
 </html>
-
 
 
 
