@@ -423,16 +423,11 @@ let carrito = [];
 const PRECIO_INSCRIPCION = 350;
 
 function guardarCarritoStorage(){
-    localStorage.setItem('carritoCorredores', JSON.stringify(car
-);
+    localStorage.setItem('carritoCorredores', JSON.stringify(carrito));
 }
 
-function cargarCarritoStorage(){
-    const guardado = localStorage.getItem('carritoCorredores');
-    if(guardado){
-        carrito = JSON.parse(guardado);
-        actualizarCarrito();
-    }
+function cargarCarrito
+Storage();
 }
 
 function actualizarCarrito(){
