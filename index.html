@@ -58,9 +58,10 @@
         .buscador h2, .pago h3, .agregar-foto h3, .inscripcion h3 { 
             color: #00ffcc; 
             margin-bottom: 20px;
-            font-size: 2.5rem;
+            font-size: 1.5rem;
         }
-        input#numCorredor, input#numeroCorredor, input#nombreCorredor, input#correoCorredor {
+        /* ✅ CORREGIDO: Agregado input#numCorredorInscripcion */
+        input#numCorredor, input#numeroCorredor, input#nombreCorredor, input#correoCorredor, input#numCorredorInscripcion {
             font-size: 1.2rem;
             text-align: center;
             padding: 15px !important;
@@ -425,8 +426,8 @@
             Beneficiario: JORDANA VELAZQUEZ LOPEZ
         </div>
         
-        <button class="btn-pagar" onclick="alert('✅ ¡Gracias por tu inscripción! Envíanos tu comprobante por WhatsApp y confirma tu número de corred
-ción de corredor.';">✅ Ya realicé mi pago</button>
+        <button class="btn-pagar" onclick="alert('✅ ¡Gracias por tu inscripción! Envíanos tu comprobante por WhatsApp y confirma
+tu número de corredor.';">✅ Ya realicé mi pago</button>
         <button class="btn-cerrar-modal" onclick="cerrarCarrito()">Cerrar</button>
         <button class="btn-eliminar" style="width:100%;" onclick="vaciarCarrito()">Vaciar Carrito</button>
     </div>
@@ -719,6 +720,7 @@ cargarCarritoStorage();
 
 </body>
 </html>
+
 
 
 
