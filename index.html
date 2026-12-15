@@ -572,10 +572,11 @@ const CONTRASENA_ADMIN = "corredores2026";
 
 function iniciarSesionAdmin() {
     const usuario = document.getElementById('usuarioAdmin').value.trim();
-    const contrasena = document.getElementById('contrasenaAdmin').value;
+    const contrasena = document.getElementById('contrasenaAdmin').value.trim();
     const error = document.getElementById('errorLoginAdmin');
     const pantallaLogin = document.getElementById('pantallaLoginAdmin');
     const contenido = document.getElementById('contenidoAdmin');
+
 
     if (usuario === USUARIO_ADMIN && contrasena === CONTRASENA_ADMIN) {
         pantallaLogin.style.display = 'none';
