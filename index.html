@@ -429,7 +429,7 @@ function guardarCarritoStorage(){
 function cargarCarritoStorage(){
     const guardado = localStorage.getItem('carritoCorredores');
     if(guardado){
- = JSON.parse(guardado);
+        carrito = JSON.parse(guardado);
         actualizarCarrito();
     }
 }
@@ -483,8 +483,8 @@ function abrirCarrito(){
                         <strong>${item.nombre}</strong><br>
                         <small>#${item.numero} — ${item.correo}</small>
                     </div>
-                    <div style="text-align:right;">
-                        <div>$${item.precio.toLocaleString()} MXN</div>
+                    <div>
+                        <div>$${item.precio.toLocaleString('es-MX')} MXN</div>
                         <button class="btn-eliminar" onclick="eliminarDelCarrito(${indice})">✕</button>
                     </div>
                 </div>
@@ -493,7 +493,7 @@ function abrirCarrito(){
         });
     }
     
-    totalElement.textContent = total.toLocaleString();
+    totalElement.textContent = total.toLocaleString('es-MX');
     modal.style.display = 'flex';
 }
 
@@ -572,13 +572,11 @@ async function subirFoto() {
     const mensajeAdvertencia = document.getElementById('mensajeAdvertencia');
     const mensajeCargando = document.getElementById('mensajeCargando');
 
-    // Ocultar todos los mensajes
     mensajeExito.style.display = 'none';
     mensajeError.style.display = 'none';
     mensajeAdvertencia.style.display = 'none';
     mensajeCargando.style.display = 'none';
 
-    // Validaciones
     if (!num || num <= 0) { 
         mensajeError.textContent = '⚠️ Escribe un número válido del corredor';
         mensajeError.style.display = 'block';
@@ -605,9 +603,8 @@ async function subirFoto() {
     try {
         console.log('📤 Preparando subida...');
         
-        // 1. Subir imagen a Firebase Storage
         const nombreArchivo = `corredor-${num}-${Date.now()}`;
-        const refStorage = storage.ref(`corredores/${nombreArchivo}`);
+        const refStorage = storage.ref(`corredores/${num}/${nombreArchivo}`);
         
         const metadata = { contentType: archivo.type };
         await refStorage.put(archivo, metadata);
@@ -615,11 +612,9 @@ async function subirFoto() {
         
         console.log('✅ Foto subida:', urlFoto);
 
-        // 2. Guardar en Firestore
         const existe = await coleccion.where('numero', '==', num).get();
 
         if (existe.empty) {
-            // Crear nuevo documento
             await coleccion.add({
                 numero: num,
                 nombre: nombreCorredor || `Corredor ${num}`,
@@ -627,7 +622,6 @@ async function subirFoto() {
                 creado: firebase.firestore.FieldValue.serverTimestamp()
             });
         } else {
-            // Actualizar existente
             const docRef = existe.docs[0].ref;
             const datos = existe.docs[0].data();
             const galeria = datos.galeria || [];
@@ -637,7 +631,6 @@ async function subirFoto() {
         mensajeCargando.style.display = 'none';
         mensajeExito.style.display = 'block';
         
-        // Limpiar formulario
         document.getElementById('numeroCorredor').value = '';
         document.getElementById('nombreCorredorFoto').value = '';
         document.getElementById('fotoCorredor').value = '';
@@ -707,21 +700,13 @@ async function buscarCorredor() {
             galeria.innerHTML = '<p style="text-align:center; opacity:0.7;">📷 Aún no hay fotos para este corredor</p>';
         } else {
             fotos.forEach((url, i) => {
-                const contenedor = document.createElement('div');
+                const div = document.createElement('div');
                 const img = document.createElement('img');
-                
                 img.src = url;
                 img.alt = `Foto ${i + 1}`;
                 img.loading = 'lazy';
-                
-                img.onload = function() {
-                    contenedor.appendChild(img);
-                    galeria.appendChild(contenedor);
-                };
-                
-                img.onerror = function() {
-                    console.warn(`⚠️ No se pudo cargar la foto ${i + 1}`);
-                };
+                div.appendChild(img);
+                galeria.appendChild(div);
             });
         }
 
@@ -734,12 +719,12 @@ async function buscarCorredor() {
     }
 }
 
-// ✅ Cargar carrito guardado al abrir la página
 cargarCarritoStorage();
 </script>
 
 </body>
 </html>
+
 
 
 
