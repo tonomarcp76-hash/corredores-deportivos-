@@ -287,13 +287,6 @@
             color:#00ffcc;
             margin-top:15px;
         }
-        .datos-pago {
-            background:rgba(0,0,0,0.3);
-            padding:15px;
-            border-radius:8px;
-            margin:15px 0;
-            font-size:0.9rem;
-        }
         .btn-pagar {
             background:#00cc99;
             width:100%;
@@ -376,7 +369,7 @@
         </div>
     </div>
 
-    <!-- 🔐 PANEL DE ADMINISTRADOR — UN SOLO ACCESO -->
+    <!-- 🔐 PANEL DE ADMINISTRADOR -->
     <div class="seccion-admin">
         <h2 style="color:#00ffcc; margin-bottom:20px;">🔐 Panel de Administración</h2>
         
@@ -410,8 +403,7 @@
             
             <p id="mensajeExito" class="exito">✅ ¡Foto subida correctamente!</p>
             <p id="mensajeError" class="exito error" style="display:none;"></p>
-            <p id="mensajeAdvertencia
-" class="exito advertencia" style="display:none;"></p>
+            <p id="mensajeAdvertencia" class="exito advertencia" style="display:none;"></p>
 
             <hr>
 
@@ -427,15 +419,13 @@
             <label>Número de corredor:</label>
             <input type="number" id="numCorredorPago" placeholder="Tu número" min="1">
             
-            <label>📎 Comprobante de pago (opcional):</label>
-            <input type="file" id="comprobantePago" accept="image/*,.pdf">
-            
             <br>
             <button class="btn-enviar-pago" onclick="registrarPago()">✅ Registrar y Enviar Confirmación</button>
             
             <p class="instruccion">
                 💡 Al dar clic: Se guardará el registro en Firebase y se enviará automáticamente 
-                el correo de confirmación al corredor.
+                el correo de
+el correo de confirmación al corredor.
             </p>
             
             <p id="respuestaPago" class="exito" style="display:none;"></p>
@@ -681,35 +671,23 @@ async function registrarPago() {
     const nombre = document.getElementById('nombrePagador').value.trim();
     const correo = document.getElementById('correoDestinatario').value.trim();
     const numero = document.getElementById('numCorredorPago').value;
-    const archivo = document.getElementById('comprobantePago').files[0];
     const respuesta = document.getElementById('respuestaPago');
     
     respuesta.style.display = 'none';
     
     if (!nombre || !correo || !numero) {
-        respuesta.textContent = '⚠️ Completa los campos obligatorios';
+        respuesta.textContent = '⚠️ Completa todos los campos';
         respuesta.style.color = '#ffcc00';
         respuesta.style.display = 'block';
         return;
     }
     
     try {
-        let urlComprobante = '';
-        
-        // Subir comprobante si existe
-        if (archivo) {
-            const ruta = `comprobantes/${Date.now()}_${archivo.name}`;
-            const ref = storage.ref(ruta);
-            await ref.put(archivo);
-            urlComprobante = await ref.getDownloadURL();
-        }
-        
         // Guardar en Firestore
         await db.collection('pagos').add({
             nombre,
             correo,
             numeroCorredor: numero,
-            comprobante: urlComprobante,
             fecha: firebase.firestore.Timestamp.now()
         });
         
@@ -717,8 +695,7 @@ async function registrarPago() {
         await emailjs.send("service_33yvnk", "template_oh99qor", {
             nombre,
             correo,
-            numero_corredor: numero,
-            comprobante: urlComprobante || 'No se adjuntó comprobante'
+            numero_corredor: numero
         });
         
         respuesta.textContent = '✅ ¡Pago registrado y correo enviado correctamente!';
@@ -729,7 +706,6 @@ async function registrarPago() {
         document.getElementById('nombrePagador').value = '';
         document.getElementById('correoDestinatario').value = '';
         document.getElementById('numCorredorPago').value = '';
-        document.getElementById('comprobantePago').value = '';
         
     } catch (error) {
         console.error('Error:', error);
@@ -745,4 +721,3 @@ actualizarContador();
 
 </body>
 </html>
-
