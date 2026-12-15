@@ -152,17 +152,11 @@
             border: 1px solid rgba(255,255,255,0.2);
         }
         .info-principal {
-            display: flex;
-            flex-wrap: wrap; 
-            gap: 30px; 
-            align-items: center; 
-            justify-content: center; 
             text-align: center;
+            margin-bottom: 20px;
         }
-        .datos h2 { color: #00ffcc; margin-bottom: 15px; font-size: 1.5rem; }
-        .datos p { margin: 8px 0; font-size: 1rem; line-height: 1.5; }
+        .datos h2 { color: #00ffcc; margin-bottom: 10px; font-size: 1.5rem; }
         
-        .galeria { margin-top: 30px; }
         .galeria h3 { 
             color: #00ffcc; 
             margin-bottom: 20px; 
@@ -305,10 +299,11 @@
 <div class="container">
     <header>
         <h1>🏃 ENCUENTRA A TU CORREDOR</h1>
-        <p>Escribe tu número y ve tus fotos</p>
+        <p>Busca tus fotos y regístrate en la carrera</p>
         <div class="boton-carrito" onclick="abrirCarrito()">🛒 Inscripciones (<span id="contador-carrito">0</span>)</div>
     </header>
 
+    <!-- 🔍 BUSCAR FOTOS -->
     <div class="buscador">
         <h2>🔍 Buscar Corredor por Número</h2>
         <input type="number" id="numCorredor" placeholder="Escribe el número" min="1">
@@ -317,16 +312,7 @@
         <p class="instruccion">Escribe el número del corredor y pulsa Buscar</p>
     </div>
 
-    <div class="inscripcion">
-        <h3>📝 Inscribirse en la Carrera</h3>
-        <input type="text" id="nombreCorredor" placeholder="Tu nombre completo">
-        <input type="email" id="correoCorredor" placeholder="Tu correo electrónico">
-        <input type="number" id="numCorredorInscripcion" placeholder="Tu número de corredor" min="1">
-        <p style="margin:10px 0; font-size:1.1rem;">💰 Precio de inscripción: <strong style="color:#00ffcc;">$350.00 MXN</strong></p>
-        <button onclick="agregarInscripcion()">🛒 Agregar al Carrito</button>
-        <p class="instruccion">Al dar clic, se agregará tu inscripción al carrito de compras</p>
-    </div>
-
+    <!-- 📸 TARJETA DEL CORREDOR -->
     <div id="tarjeta" class="tarjeta-corredor">
         <div class="info-principal">
             <div class="datos">
@@ -340,17 +326,26 @@
         </div>
     </div>
 
+    <!-- ❌ NO ENCONTRADO -->
     <div id="noEncontrado" class="mensaje">
         😕 No hay ningún corredor con ese número.<br>
         Verifica que el número sea correcto.
     </div>
 
+    <!-- 📝 INSCRIPCIÓN -->
+    <div class="inscripcion">
+        <h3>📝 Inscribirse en la Carrera</h3>
+        <input type="text" id="nombreCorredor" placeholder="Tu nombre completo">
+        <input type="email" id="correoCorredor" placeholder="Tu correo electrónico">
+        <input type="number" id="numCorredorInscripcion" placeholder="Tu número de corredor" min="1">
+        <p style="margin:10px 0; font-size:1.1rem;">💰 Precio de inscripción: <strong style="color:#00ffcc;">$350.00 MXN</strong></p>
+        <button onclick="agregarInscripcion()">🛒 Agregar al Carrito</button>
+        <p class="instruccion">Al dar clic, se agregará tu inscripción al carrito de compras</p>
+    </div>
+
+    <!-- 💳 DATOS DE PAGO -->
     <div class="pago">
         <h3>💳 Formas de Pago — Referencias</h3>
-        <div class="metodo">
-            <strong>💳 Tarjeta de Crédito / Débito</strong>
-            <p>Paga con cualquier tarjeta VISA, Mastercard o AMEX de forma segura desde tu carrito.</p>
-        </div>
         <div class="metodo">
             <strong>🏦 Transferencia Bancaria — BBVA México</strong>
             <p>Banco: MERCADO PAGO | CLABE: 722969016264355849</p>
@@ -361,6 +356,7 @@
         </div>
     </div>
 
+    <!-- ➕ AGREGAR FOTO (SOLO ADMIN) -->
     <div class="agregar-foto">
         <h3>📸 Agregar Foto de Corredor</h3>
         
@@ -388,7 +384,7 @@
             
             <p class="instruccion">
                 💡 Selecciona la foto desde tu computadora o celular y pulsa "Subir Foto".<br>
-                La foto se subirá automáticamente a Firebase.
+                La foto se guardará automáticamente.
             </p>
             
             <p id="mensajeExito" class="exito">✅ ¡Foto subida correctamente!</p>
@@ -399,6 +395,7 @@
     </div>
 </div>
 
+<!-- 🛒 MODAL DEL CARRITO -->
 <div class="modal-carrito" id="modalCarrito">
     <div class="contenido-carrito">
         <h3>🛒 Tu Carrito de Inscripciones</h3>
@@ -412,22 +409,19 @@
             Beneficiario: JORDANA VELAZQUEZ LOPEZ
         </div>
         
-        <button class="btn-pagar" onclick="alert('✅ ¡Gracias por tu inscripción! Envíanos tu comprobante por WhatsApp y confirma tu número de corredor.');">✅ Ya realicé mi pago</button>
+        <button class="btn-pagar" onclick="alert('✅ ¡Gracias por tu inscripción! Envíanos tu comprobante por WhatsApp con tu número de corredor.'); vaciarCarrito();">✅ Ya realicé mi pago</button>
         <button class="btn-cerrar-modal" onclick="cerrarCarrito()">Cerrar</button>
         <button class="btn-eliminar" style="width:100%;" onclick="vaciarCarrito()">Vaciar Carrito</button>
     </div>
 </div>
 
 <script>
+// 🛒 FUNCIONES DEL CARRITO
 let carrito = [];
 const PRECIO_INSCRIPCION = 350;
 
 function guardarCarritoStorage(){
     localStorage.setItem('carritoCorredores', JSON.stringify(carrito));
-}
-
-function cargarCarritoStorage(){
-    const guardado = localStorage.getItem('carritoCorredores', JSON.stringify(carrito));
 }
 
 function cargarCarritoStorage(){
@@ -442,6 +436,7 @@ function actualizarCarrito(){
 }
 
 function agregarInscripcion(){
+    const nombre = document.getElementById('nombreCorred
     const nombre = document.getElementById('nombreCorredor').value.trim();
     const correo = document.getElementById('correoCorredor').value.trim();
     const numero = document.getElementById('numCorredorInscripcion').value;
@@ -720,5 +715,6 @@ actualizarCarrito();
 
 </body>
 </html>
+
 
 
