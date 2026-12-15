@@ -51,7 +51,7 @@
         }
         .boton-carrito:hover { transform: translateY(-5px); box-shadow: 0 5px 15px rgba(0,255,204,0.4); }
         
-        .buscador, .agregar-foto, .pago, .inscripcion, .registrar-pago {
+        .buscador, .seccion-admin, .pago, .inscripcion {
             background: rgba(255,255,255,0.1);
             padding: 30px;
             border-radius: 15px;
@@ -59,8 +59,8 @@
             backdrop-filter: blur(10px);
             border: 1px solid rgba(255,255,255,0.2);
         }
-        .buscador, .agregar-foto, .registrar-pago { text-align: center; }
-        .buscador h2, .pago h3, .agregar-foto h3, .inscripcion h3, .registrar-pago h3 { 
+        .buscador, .seccion-admin { text-align: center; }
+        .buscador h2, .pago h3, .seccion-admin h3, .inscripcion h3 { 
             color: #00ffcc; 
             margin-bottom: 20px;
             font-size: 1.5rem;
@@ -95,7 +95,7 @@
             cursor: pointer;
         }
 
-        .agregar-foto label, .registrar-pago label {
+        .seccion-admin label {
             display: block;
             margin-top: 15px;
             font-weight: bold;
@@ -242,7 +242,7 @@
             background: rgba(0,255,204,0.1);
             transform: none;
         }
-        .contenido-agregar, #contenidoPago { display: none; }
+        .contenido-admin { display: none; }
         
         .modal-carrito{
             display:none;
@@ -312,6 +312,7 @@
         .vacio { text-align:center; opacity:0.7; padding:20px; }
         .btn-enviar-pago { background: #28a745; color: white; }
         .btn-enviar-pago:hover { background: #218838; }
+        hr { border: none; border-top: 1px solid rgba(255,255,255,0.2); margin: 30px 0; }
     </style>
 </head>
 <body>
@@ -375,52 +376,21 @@
         </div>
     </div>
 
-    <!-- 💳 SECCIÓN: REGISTRAR PAGO Y ENVIAR CORREO -->
-    <div class="registrar-pago">
-        <h3>💳 Registrar Pago Enviado</h3>
+    <!-- 🔐 PANEL DE ADMINISTRADOR — UN SOLO ACCESO -->
+    <div class="seccion-admin">
+        <h2 style="color:#00ffcc; margin-bottom:20px;">🔐 Panel de Administración</h2>
         
-        <div id="pantallaLoginPago" class="pantalla-login-seccion">
-            <h3>🔐 Solo administradores</h3>
-            <input type="text" id="usuarioPago" placeholder="Usuario">
-            <input type="password" id="contrasenaPago" placeholder="Contraseña">
-            <button onclick="iniciarSesionPago()">Ingresar</button>
-            <p id="errorLoginPago" class="error-login">❌ Acceso denegado</p>
+        <div id="pantallaLoginAdmin" class="pantalla-login-seccion">
+            <h3>Solo administradores</h3>
+            <input type="text" id="usuarioAdmin" placeholder="Usuario">
+            <input type="password" id="contrasenaAdmin" placeholder="Contraseña">
+            <button onclick="iniciarSesionAdmin()">Ingresar</button>
+            <p id="errorLoginAdmin" class="error-login">❌ Usuario o contraseña incorrectos</p>
         </div>
 
-        <div id="contenidoPago">
-            <label>Nombre del Corredor:</label>
-            <input type="text" id="nombrePagador" placeholder="Nombre completo">
-            
-            <label>Correo del Corredor:</label>
-            <input type="email" id="correoDestinatario" placeholder="correo@ejemplo.com">
-            
-            <label>Número de Corredor:</label>
-            <input type="number" id="numCorredorPago" placeholder="Tu número" min="1">
-            
-            <label>📎 Subir comprobante de pago (foto):</label>
-            <input type="file" id="comprobantePago" accept="image/*,.pdf">
-            
-            <br>
-            <button class="btn-enviar-pago" onclick="registrarPago()">✅ Registrar y Enviar Confirmación</button>
-            <button class="btn-cerrar" onclick="cerrarSesionPago()">Cerrar Sesión</button>
-            
-            <p id="respuestaPago" class="exito"></p>
-        </div>
-    </div>
-
-    <div class="agregar-foto">
-        <h3>📸 Agregar Foto de Corredor</h3>
-        
-        <div id="pantallaLogin" class="pantalla-login-seccion">
-            <h3>🔐 Acceso Restringido</h3>
-            <input type="text
-            <input type="text" id="usuario" placeholder="Usuario">
-            <input type="password" id="contrasena" placeholder="Contraseña">
-            <button onclick="iniciarSesion()">Ingresar</button>
-            <p id="mensajeErrorLogin" class="error-login">❌ Usuario o contraseña incorrectos</p>
-        </div>
-
-        <div id="contenidoAgregar" class="contenido-agregar">
+        <div id="contenidoAdmin" class="contenido-admin">
+            <!-- 📸 SUBIR FOTOS -->
+            <h3>📸 Agregar Foto de Corredor</h3>
             <label>Número del Corredor:</label>
             <input type="number" id="numeroCorredor" placeholder="Ej: 1" min="1">
             
@@ -432,7 +402,6 @@
             
             <br>
             <button onclick="subirFoto()">📤 Subir Foto</button>
-            <button class="btn-cerrar" onclick="cerrarSesion()">Cerrar Sesión</button>
             
             <p class="instruccion">
                 💡 Selecciona la foto desde tu computadora o celular y pulsa "Subir Foto".<br>
@@ -443,6 +412,30 @@
             <p id="mensajeError" class="exito error" style="display:none;"></p>
             <p id="mensajeAdvertencia" class="exito advertencia" style="display:none;"></p>
             <p id="mensajeCargando" class="exito" style="display:none; background:rgba(255,204,0,0.1); color:#ffcc00;">⏳ Subiendo foto... Por favor espera</p>
+
+            <hr>
+
+            <!-- 💳 REGISTRAR PAGO -->
+            <h3>💳 Registrar Pago Enviado</h3>
+            <label>Nombre del Corredor:</label>
+            <input type="text" id="nombrePagador" placeholder="Nombre completo">
+            
+            <label>Correo del Corredor:</label>
+            <input type="email" id="correoDestinatario" placeholder="correo@ejemplo.com">
+            
+            <label>Número de Corredor:</label>
+            <input type="number" id="numCor
+CorredorPago" placeholder="Tu número" min="1">
+            
+            <label>📎 Subir comprobante de pago (foto):</label>
+            <input type="file" id="comprobantePago" accept="image/*,.pdf">
+            
+            <br>
+            <button class="btn-enviar-pago" onclick="registrarPago()">✅ Registrar y Enviar Confirmación</button>
+            
+            <p id="respuestaPago" class="exito"></p>
+
+            <button class="btn-cerrar" onclick="cerrarSesionAdmin()" style="margin-top:20px;">Cerrar Sesión</button>
         </div>
     </div>
 </div>
@@ -573,30 +566,36 @@ const db = firebase.firestore();
 const storage = firebase.storage();
 const coleccion = db.collection('corredores');
 
-// ===== REGISTRAR PAGO Y ENVIAR CORREO =====
-function iniciarSesionPago() {
-    const usuario = document.getElementById('usuarioPago').value.trim();
-    const contrasena = document.getElementById('contrasenaPago').value;
-    const error = document.getElementById('errorLoginPago');
-    
-    if (usuario === "admin" && contrasena === "corredores2026") {
-        document.getElementById('pantallaLoginPago').style.display = 'none';
-        document.getElementById('contenidoPago').style.display = 'block';
+// 🔐 ACCESO ÚNICO DE ADMINISTRADOR
+const USUARIO_ADMIN = "admin";
+const CONTRASENA_ADMIN = "corredores2026";
+
+function iniciarSesionAdmin() {
+    const usuario = document.getElementById('usuarioAdmin').value.trim();
+    const contrasena = document.getElementById('contrasenaAdmin').value;
+    const error = document.getElementById('errorLoginAdmin');
+    const pantallaLogin = document.getElementById('pantallaLoginAdmin');
+    const contenido = document.getElementById('contenidoAdmin');
+
+    if (usuario === USUARIO_ADMIN && contrasena === CONTRASENA_ADMIN) {
+        pantallaLogin.style.display = 'none';
+        contenido.style.display = 'block';
         error.style.display = 'none';
     } else {
         error.style.display = 'block';
     }
 }
 
-function cerrarSesionPago() {
-    document.getElementById('contenidoPago').style.display = 'none';
-    document.getElementById('pantallaLoginPago').style.display = 'block';
-    document.getElementById('usuarioPago').value = '';
-    document.getElementById('contrasenaPago').value = '';
-    document.getElementById('errorLoginPago').style.display = 'none';
+function cerrarSesionAdmin() {
+    document.getElementById('contenidoAdmin').style.display = 'none';
+    document.getElementById('pantallaLoginAdmin').style.display = 'block';
+    document.getElementById('usuarioAdmin').value = '';
+    document.getElementById('contrasenaAdmin').value = '';
+    document.getElementById('errorLoginAdmin').style.display = 'none';
     document.getElementById('respuestaPago').style.display = 'none';
 }
 
+// ===== REGISTRAR PAGO Y ENVIAR CORREO =====
 async function registrarPago() {
     const nombre = document.getElementById('nombrePagador').value.trim();
     const correo = document.getElementById('correoDestinatario').value.trim();
@@ -633,6 +632,7 @@ async function registrarPago() {
             monto: 350
         });
 
+        // ⚠️ Recuerda poner tus códigos reales de EmailJS abajo
         await emailjs.send("service_xxxxxxx", "template_xxxxxxx", {
             to_name: nombre,
             to_email: correo,
@@ -793,34 +793,6 @@ async function buscarCorredor() {
         noEncontrado.innerHTML = '❌ Error al buscar: ' + error.message;
         noEncontrado.style.display = 'block';
     }
-}
-
-const USUARIO_PERMITIDO = "admin";
-const CONTRASENA_PERMITIDA = "corredores2026";
-
-function iniciarSesion() {
-    const usuario = document.getElementById('usuario').value.trim();
-    const contrasena = document.getElementById('contrasena').value;
-    const errorLogin = document.getElementById('mensajeErrorLogin');
-    const pantallaLogin = document.getElementById('pantallaLogin');
-    const contenidoAgregar = document.getElementById('contenidoAgregar');
-
-    if (usuario === USUARIO_PERMITIDO && contrasena === CONTRASENA
-    if (usuario === USUARIO_PERMITIDO && contrasena === CONTRASENA_PERMITIDA) {
-        pantallaLogin.style.display = 'none';
-        contenidoAgregar.style.display = 'block';
-        errorLogin.style.display = 'none';
-    } else {
-        errorLogin.style.display = 'block';
-    }
-}
-
-function cerrarSesion() {
-    document.getElementById('contenidoAgregar').style.display = 'none';
-    document.getElementById('pantallaLogin').style.display = 'block';
-    document.getElementById('usuario').value = '';
-    document.getElementById('contrasena').value = '';
-    document.getElementById('mensajeErrorLogin').style.display = 'none';
 }
 
 // Inicializar carrito al cargar
