@@ -320,7 +320,7 @@
     <header>
         <h1>🏃 ENCUENTRA A TU CORREDOR</h1>
         <p>Escribe tu número y ve tus fotos</p>
-        <div class="boton-carrito" onclick="abrirCarrito()">🛒 Inscripciones (<span id="contador-carrito">0</span>)</div>
+        <div class="boton-carrito" onclick="abrirCarrito()">🛒 Paquetes de Fotos (<span id="contador-carrito">0</span>)</div>
     </header>
 
     <div class="buscador">
@@ -332,13 +332,13 @@
     </div>
 
     <div class="inscripcion">
-        <h3>📝 Inscribirse en la Carrera</h3>
+        <h3>📝 Comprar mi paquete de fotos</h3>
         <input type="text" id="nombreCorredor" placeholder="Tu nombre completo">
         <input type="email" id="correoCorredor" placeholder="Tu correo electrónico">
         <input type="number" id="numCorredorInscripcion" placeholder="Tu número de corredor" min="1">
-        <p style="margin:10px 0; font-size:1.1rem;">💰 Precio de inscripción: <strong style="color:#00ffcc;">$350.00 MXN</strong></p>
+        <p style="margin:10px 0; font-size:1.1rem;">💰 Costo del paquete completo de fotos: <strong style="color:#00ffcc;">$350.00 MXN</strong></p>
         <button onclick="agregarInscripcion()">🛒 Agregar al Carrito</button>
-        <p class="instruccion">Al dar clic, se agregará tu inscripción al carrito de compras</p>
+        <p class="instruccion">Al dar clic, se agregará tu paquete de fotos al carrito de compras</p>
     </div>
 
     <div id="tarjeta" class="tarjeta-corredor">
@@ -412,8 +412,8 @@
         <h3>📸 Agregar Foto de Corredor</h3>
         
         <div id="pantallaLogin" class="pantalla-login-seccion">
-            <
-        <h3>🔐 Acceso Restringido</h3>
+            <h3>🔐 Acceso Restringido</h3>
+            <input type="text
             <input type="text" id="usuario" placeholder="Usuario">
             <input type="password" id="contrasena" placeholder="Contraseña">
             <button onclick="iniciarSesion()">Ingresar</button>
@@ -449,7 +449,7 @@
 
 <div class="modal-carrito" id="modalCarrito">
     <div class="contenido-carrito">
-        <h3>🛒 Tu Carrito de Inscripciones</h3>
+        <h3>🛒 Tu Carrito de Paquetes de Fotos</h3>
         <div id="listaCarrito"></div>
         <div class="total-carrito">Total: $<span id="totalCarrito">0</span> MXN</div>
         
@@ -460,7 +460,7 @@
             Beneficiario: JORDANA VELAZQUEZ LOPEZ
         </div>
         
-        <button class="btn-pagar" onclick="alert('✅ ¡Gracias por tu inscripción! Envíanos tu comprobante por WhatsApp y confirma tu número de corredor.');">✅ Ya realicé mi pago</button>
+        <button class="btn-pagar" onclick="alert('✅ ¡Gracias por tu compra del paquete de fotos! Envíanos tu comprobante por WhatsApp y confirma tu número de corredor.');">✅ Ya realicé mi pago</button>
         <button class="btn-cerrar-modal" onclick="cerrarCarrito()">Cerrar</button>
         <button class="btn-eliminar" onclick="vaciarCarrito()">Vaciar Carrito</button>
     </div>
@@ -468,7 +468,7 @@
 
 <script>
 let carrito = [];
-const PRECIO_INSCRIPCION = 350;
+const PRECIO_PAQUETE = 350;
 
 function guardarCarritoStorage(){
     localStorage.setItem('carritoCorredores', JSON.stringify(carrito));
@@ -495,7 +495,7 @@ function agregarInscripcion(){
         return;
     }
 
-    carrito.push({ nombre, correo, numero, precio: PRECIO_INSCRIPCION });
+    carrito.push({ nombre, correo, numero, precio: PRECIO_PAQUETE });
     guardarCarritoStorage();
     actualizarCarrito();
     
@@ -503,7 +503,7 @@ function agregarInscripcion(){
     document.getElementById('correoCorredor').value = '';
     document.getElementById('numCorredorInscripcion').value = '';
     
-    alert('✅ ¡Inscripción agregada al carrito!');
+    alert('✅ ¡Paquete de fotos agregado al carrito!');
 }
 
 function abrirCarrito(){
@@ -624,7 +624,6 @@ async function registrarPago() {
             urlComprobante = await refArchivo.getDownloadURL();
         }
 
-        // Guardar en Firestore
         await db.collection('pagos').add({
             nombre: nombre,
             correo: correo,
@@ -634,7 +633,6 @@ async function registrarPago() {
             monto: 350
         });
 
-        // Enviar correo con EmailJS
         await emailjs.send("service_xxxxxxx", "template_xxxxxxx", {
             to_name: nombre,
             to_email: correo,
@@ -647,7 +645,6 @@ async function registrarPago() {
         respuesta.style.background = 'rgba(0,255,150,0.1)';
         respuesta.style.display = 'block';
 
-        // Limpiar formulario
         document.getElementById('nombrePagador').value = '';
         document.getElementById('correoDestinatario').value = '';
         document.getElementById('numCorredorPago').value = '';
@@ -664,7 +661,6 @@ async function registrarPago() {
     }
 }
 
-// 📸 SUBIR FOTO A FIREBASE STORAGE
 async function subirFoto() {
     const num = parseInt(document.getElementById('numeroCorredor').value);
     const nombreCorredor = document.getElementById('nombreCorredorFoto').value.trim();
@@ -746,7 +742,6 @@ async function subirFoto() {
     }
 }
 
-// 🔍 BUSCAR CORREDOR
 async function buscarCorredor() {
     const num = parseInt(document.getElementById('numCorredor').value);
     const tarjeta = document.getElementById('tarjeta');
@@ -800,18 +795,17 @@ async function buscarCorredor() {
     }
 }
 
-// 🔐 ACCESO AGREGAR FOTOS
 const USUARIO_PERMITIDO = "admin";
 const CONTRASENA_PERMITIDA = "corredores2026";
 
 function iniciarSesion() {
     const usuario = document.getElementById('usuario').value.trim();
     const contrasena = document.getElementById('contrasena').value;
-    const errorLogin = document.getElementById('mens
     const errorLogin = document.getElementById('mensajeErrorLogin');
     const pantallaLogin = document.getElementById('pantallaLogin');
     const contenidoAgregar = document.getElementById('contenidoAgregar');
 
+    if (usuario === USUARIO_PERMITIDO && contrasena === CONTRASENA
     if (usuario === USUARIO_PERMITIDO && contrasena === CONTRASENA_PERMITIDA) {
         pantallaLogin.style.display = 'none';
         contenidoAgregar.style.display = 'block';
@@ -836,3 +830,4 @@ actualizarCarrito();
 
 </body>
 </html>
+
