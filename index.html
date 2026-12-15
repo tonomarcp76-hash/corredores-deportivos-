@@ -596,6 +596,42 @@ function cerrarSesionAdmin() {
     document.getElementById('respuestaPago').style.display = 'none';
 }
 
+// ===== REGISTRAR PAGO Y ENVIAR CORREO =====
+async function registrarPago() {
+    const nombre = document.getElementById('nombrePagador').value.trim();
+    const correo = document.getElementById('correoDestinatario').value.trim();
+    const numero = document.getElementById('numCorredorPago').value;
+    const archivo = document.getElementById('comprobantePago').files[0];
+    const respuesta = document.getElementById('respuestaPago');
+    
+    respuesta.style.display = 'none';
+
+    if (!nombre || !correo || !numero) {
+        respuesta.textContent = '⚠️ Completa todos los campos';
+        respuesta.style.color = '#ffcc00';
+        respuesta.style.background = 'rgba(255,204,0,0.1)';
+        respuesta.style.display = 'block';
+        return;
+    }
+
+    try {
+        let urlComprobante = '';
+        
+        if (archivo) {
+            const nombreArchivo = `comprobante-${numero}-${Date.now()}-${archivo.name}`;
+            const refArchivo = storage.ref(`comprobantes/${numero}/${nombreArchivo}`);
+            await refArchivo.put(archivo);
+            urlComprobante = await refArchivo.getDownloadURL();
+        }
+
+        await db.collection('pagos').add({
+            nombre: nombre,
+            correo: correo,
+            numero: numero,
+            comprobante: urlComprobante,
+            fecha: firebase.firestore.FieldValue.serverTimestamp(),
+            monto: 350
+        });
 
         // Enviar correo de confirmación
         await emailjs.send("service_33yvnk", "template_oh99qor", {
@@ -611,37 +647,6 @@ function cerrarSesionAdmin() {
         respuesta.style.display = 'block';
 
         // Limpiar campos
-        document.getElementById('nombrePagador').value = '';
-        document.getElementById('correoDestinatario').value = '';
-        document.getElementById('numCorredorPago').value = '';
-        document.getElementById('comprobantePago').value = '';
-
-        setTimeout(() => respuesta.style.display = 'none', 8000);
-
-    } catch (error) {
-        console.error('❌ Error:', error);
-        respuesta.textContent = '❌ Error: ' + error.message;
-        respuesta.style.color = '#ff6b6b';
-        respuesta.style.background = 'rgba(255,107,107,0.1)';
-        respuesta.style.display = 'block';
-    }
-}
-
-
-        // ⚠️ Recuerda poner tus códigos reales de EmailJS abajo
-        await emailjs.send("service_33yvnk", "template_oh99qor", {
-
-            to_name: nombre,
-            to_email: correo,
-            numero_corredor: numero,
-            monto: "$350.00 MXN"
-        });
-
-        respuesta.textContent = '✅ ¡Pago registrado y correo enviado correctamente!';
-        respuesta.style.color = '#00ffcc';
-        respuesta.style.background = 'rgba(0,255,150,0.1)';
-        respuesta.style.display = 'block';
-
         document.getElementById('nombrePagador').value = '';
         document.getElementById('correoDestinatario').value = '';
         document.getElementById('numCorredorPago').value = '';
@@ -795,6 +800,7 @@ async function buscarCorredor() {
 // Inicializar carrito al cargar
 cargarCarritoStorage();
 actualizarCarrito();
+
 </script>
 
 </body>
