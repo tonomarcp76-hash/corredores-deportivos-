@@ -426,8 +426,15 @@ function guardarCarritoStorage(){
     localStorage.setItem('carritoCorredores', JSON.stringify(carrito));
 }
 
-function cargarCarrito
-Storage();
+function cargarCarritoStorage(){
+    const guardado = localStorage.getItem('carritoCorredores', JSON.stringify(carrito));
+}
+
+function cargarCarritoStorage(){
+    const guardado = localStorage.getItem('carritoCorredores');
+    if(guardado){
+        carrito = JSON.parse(guardado);
+    }
 }
 
 function actualizarCarrito(){
@@ -636,7 +643,7 @@ async function subirFoto() {
         
         let mensaje = '❌ Error al subir la foto';
         if (error.code === 'storage/unauthorized' || error.code === 'permission-denied') {
-            mensaje = '🔒 Error de permisos. Revisa las reglas de Storage en Firebase → ve a Storage → Reglas → Publicar reglas';
+            mensaje = '🔒 Error de permisos. Revisa las reglas de Storage en Firebase';
             mensajeAdvertencia.textContent = mensaje;
             mensajeAdvertencia.style.display = 'block';
         } else if (error.code === 'storage/quota-exceeded') {
@@ -708,11 +715,11 @@ async function buscarCorredor() {
 
 // Inicializar carrito al cargar
 cargarCarritoStorage();
+actualizarCarrito();
 </script>
 
 </body>
 </html>
-
 
 
 
