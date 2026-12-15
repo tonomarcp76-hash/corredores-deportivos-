@@ -410,106 +410,112 @@
             
             <p id="mensajeExito" class="exito">✅ ¡Foto subida correctamente!</p>
             <p id="mensajeError" class="exito error" style="display:none;"></p>
-            <p id="mensajeAdvertencia" class="exito advertencia" style="display:none;"></p>
-            <p id="mensajeCargando" class="exito" style="display:none; background:rgba(255,204,0,0.1); color:#ffcc00;">⏳ Subiendo foto... Por favor espera</p>
+            <p id="mensajeAdvertencia
+" class="exito advertencia" style="display:none;"></p>
 
             <hr>
 
-            <!-- 💳 REGISTRAR PAGO -->
-            <h3>💳 Registrar Pago Enviado</h3>
-            <label>Nombre del Corredor:</label>
-            <input type="text" id="nombrePagador" placeholder="Nombre completo">
+            <!-- 💳 REGISTRAR PAGO Y ENVIAR CORREO -->
+            <h3>💳 Registrar Pago y Enviar Confirmación</h3>
             
-            <label>Correo del Corredor:</label>
-            <input type="email" id="correo
-<label>Número de Corredor:</label>
-<input type="number" id="numCorredorPago" placeholder="Tu número" min="1">
+            <label>Nombre de quien paga:</label>
+            <input type="text" id="nombrePagador" placeholder="Tu nombre completo">
+            
+            <label>Correo del corredor:</label>
+            <input type="email" id="correoDestinatario" placeholder="correo@ejemplo.com">
+            
+            <label>Número de corredor:</label>
+            <input type="number" id="numCorredorPago" placeholder="Tu número" min="1">
+            
+            <label>📎 Comprobante de pago (opcional):</label>
+            <input type="file" id="comprobantePago" accept="image/*,.pdf">
+            
+            <br>
+            <button class="btn-enviar-pago" onclick="registrarPago()">✅ Registrar y Enviar Confirmación</button>
+            
+            <p class="instruccion">
+                💡 Al dar clic: Se guardará el registro en Firebase y se enviará automáticamente 
+                el correo de confirmación al corredor.
+            </p>
+            
+            <p id="respuestaPago" class="exito" style="display:none;"></p>
 
-<label>📎 Subir comprobante de pago (foto):</label>
-<input type="file" id="comprobantePago" accept="image/*,.pdf">
-
-<br>
-<button class="btn-enviar-pago" onclick="registrarPago()">✅ Registrar y Enviar Confirmación</button>
-
-<p id="respuestaPago" class="exito"></p>
-
-<button class="btn-cerrar" onclick="cerrarSesionAdmin()" style="margin-top:20px;">Cerrar Sesión</button>
+            <br>
+            <button class="btn-cerrar" onclick="cerrarSesionAdmin()">🚪 Cerrar Sesión</button>
+        </div>
+    </div>
 </div>
-</div>
-</div>
 
-<div class="modal-carrito" id="modalCarrito">
+<!-- 🛒 MODAL CARRITO -->
+<div id="modalCarrito" class="modal-carrito">
     <div class="contenido-carrito">
-        <h3>🛒 Tu Carrito de Paquetes de Fotos</h3>
+        <h3>🛒 Tu Carrito</h3>
         <div id="listaCarrito"></div>
         <div class="total-carrito">Total: $<span id="totalCarrito">0</span> MXN</div>
-        
-        <div class="datos-pago">
-            <strong>💳 Datos de Transferencia:</strong><br>
-            Banco: MERCADO PAGO<br>
-            CLABE: 722969016264355849<br>
-            Beneficiario: JORDANA VELAZQUEZ LOPEZ
-        </div>
-        
-        <button class="btn-pagar" onclick="alert('✅ ¡Gracias por tu compra del paquete de fotos! Envíanos tu comprobante por WhatsApp y confirma tu número de corredor.');">✅ Ya realicé mi pago</button>
+        <button class="btn-pagar" onclick="irAPagar()">💳 Ir a Pagar</button>
         <button class="btn-cerrar-modal" onclick="cerrarCarrito()">Cerrar</button>
-        <button class="btn-eliminar" onclick="vaciarCarrito()">Vaciar Carrito</button>
     </div>
 </div>
 
 <script>
-let carrito = [];
+// ========== INICIALIZAR FIREBASE ==========
+const firebaseConfig = {
+  apiKey: "AIzaSyDfeTJeJZvfVh9WgQKVfwlAe4D2t3eVq7g",
+  authDomain: "corredores-deportivos-6b3a8.firebaseapp.com",
+  projectId: "corredores-deportivos-6b3a8",
+  storageBucket: "corredores-deportivos-6b3a8.appspot.com",
+  messagingSenderId: "926415919371",
+  appId: "1:926415919371:web:b8c2d7e6f5a4b3c2d1e0f9"
+};
+
+firebase.initializeApp(firebaseConfig);
+const db = firebase.firestore();
+const storage = firebase.storage();
+
+// ========== CARRITO ==========
+let carrito = JSON.parse(localStorage.getItem('carrito')) || [];
 const PRECIO_PAQUETE = 350;
 
-function guardarCarritoStorage(){
-    localStorage.setItem('carritoCorredores', JSON.stringify(carrito));
+function guardarCarrito() {
+    localStorage.setItem('carrito', JSON.stringify(carrito));
+    actualizarContador();
 }
 
-function cargarCarritoStorage(){
-    const guardado = localStorage.getItem('carritoCorredores');
-    if(guardado){
-        carrito = JSON.parse(guardado);
-    }
-}
-
-function actualizarCarrito(){
+function actualizarContador() {
     document.getElementById('contador-carrito').textContent = carrito.length;
 }
 
-function agregarInscripcion(){
+function agregarInscripcion() {
     const nombre = document.getElementById('nombreCorredor').value.trim();
     const correo = document.getElementById('correoCorredor').value.trim();
     const numero = document.getElementById('numCorredorInscripcion').value;
     
-    if(!nombre || !correo || !numero){
-        alert('⚠️ Por favor completa todos los campos');
+    if (!nombre || !correo || !numero) {
+        alert('⚠️ Por favor llena todos los campos');
         return;
     }
-
+    
     carrito.push({ nombre, correo, numero, precio: PRECIO_PAQUETE });
-    guardarCarritoStorage();
-    actualizarCarrito();
+    guardarCarrito();
     
     document.getElementById('nombreCorredor').value = '';
     document.getElementById('correoCorredor').value = '';
     document.getElementById('numCorredorInscripcion').value = '';
     
-    alert('✅ ¡Paquete de fotos agregado al carrito!');
+    alert('✅ ¡Agregado al carrito!');
 }
 
-function abrirCarrito(){
+function abrirCarrito() {
     const modal = document.getElementById('modalCarrito');
     const lista = document.getElementById('listaCarrito');
-    const totalElement = document.getElementById('totalCarrito');
+    const total = document.getElementById('totalCarrito');
     
     lista.innerHTML = '';
-    let total = 0;
     
-    if(carrito.length === 0){
+    if (carrito.length === 0) {
         lista.innerHTML = '<p class="vacio">🛒 Tu carrito está vacío</p>';
     } else {
-        carrito.forEach((item, indice) => {
-            total += item.precio;
+        carrito.forEach((item, index) => {
             lista.innerHTML += `
                 <div class="item-carrito">
                     <div>
@@ -517,83 +523,160 @@ function abrirCarrito(){
                         <small>#${item.numero} — ${item.correo}</small>
                     </div>
                     <div>
-                        <div>$${item.precio.toLocaleString('es-MX')} MXN</div>
-                        <button class="btn-eliminar" onclick="eliminarDelCarrito(${indice})">✕</button>
+                        <span>$${item.precio}</span>
+                        <button class="btn-eliminar" onclick="eliminarDelCarrito(${index})">✕</button>
                     </div>
                 </div>
             `;
         });
     }
     
-    totalElement.textContent = total.toLocaleString('es-MX');
+    total.textContent = carrito.length * PRECIO_PAQUETE;
     modal.style.display = 'flex';
 }
 
-function cerrarCarrito(){
+function cerrarCarrito() {
     document.getElementById('modalCarrito').style.display = 'none';
 }
 
-function eliminarDelCarrito(indice){
-    carrito.splice(indice, 1);
-    guardarCarritoStorage();
-    actualizarCarrito();
+function eliminarDelCarrito(index) {
+    carrito.splice(index, 1);
+    guardarCarrito();
     abrirCarrito();
 }
 
-function vaciarCarrito(){
-    if(confirm('¿Seguro que quieres vaciar el carrito?')){
-        carrito = [];
-        guardarCarritoStorage();
-        actualizarCarrito();
-        abrirCarrito();
+function irAPagar() {
+    if (carrito.length === 0) {
+        alert('⚠️ Tu carrito está vacío');
+        return;
+    }
+    cerrarCarrito();
+    document.querySelector('.pago').scrollIntoView({ behavior: 'smooth' });
+    alert('💳 Realiza la transferencia y avísanos para registrar tu pago. ¡Gracias!');
+}
+
+// ========== BUSCAR CORREDOR ==========
+async function buscarCorredor() {
+    const num = document.getElementById('numCorredor').value;
+    const tarjeta = document.getElementById('tarjeta');
+    const noEncontrado = document.getElementById('noEncontrado');
+    const galeria = document.getElementById('fotosGaleria');
+    
+    tarjeta.style.display = 'none';
+    noEncontrado.style.display = 'none';
+    galeria.innerHTML = '';
+    
+    if (!num) {
+        alert('Escribe un número');
+        return;
+    }
+    
+    try {
+        const snapshot = await db.collection('corredores').doc(num).get();
+        
+        if (snapshot.exists) {
+            const datos = snapshot.data();
+            document.getElementById('nombreCorredor').textContent = datos.nombre || `Corredor #${num}`;
+            document.getElementById('mostrarNumero').textContent = num;
+            
+            if (datos.fotos && datos.fotos.length > 0) {
+                datos.fotos.forEach(url => {
+                    galeria.innerHTML += `<img src="${url}" alt="Foto del corredor ${num}" loading="lazy">`;
+                });
+            } else {
+                galeria.innerHTML = '<p style="text-align:center; opacity:0.7;">📸 Aún no hay fotos para este corredor</p>';
+            }
+            
+            tarjeta.style.display = 'block';
+        } else {
+            noEncontrado.style.display = 'block';
+        }
+    } catch (error) {
+        console.error('Error buscando corredor:', error);
+        alert('❌ Hubo un error al buscar');
     }
 }
 
-// ===== FIREBASE =====
-const firebaseConfig = {
-  apiKey: "AIzaSyDfeTJeJpaehpltdaNjdOQDs293SVl9gOFc",
-  authDomain: "corredores-deportivos.firebaseapp.com",
-  projectId: "corredores-deportivos",
-  storageBucket: "corredores-deportivos.firebasestorage.app",
-  messagingSenderId: "426728020732",
-  appId: "1:426728020732:web:593ff2be0ef962afccd579"
-};
+// ========== SUBIR FOTO ==========
+async function subirFoto() {
+    const num = document.getElementById('numeroCorredor').value;
+    const nombre = document.getElementById('nombreCorredorFoto').value.trim();
+    const archivo = document.getElementById('fotoCorredor').files[0];
+    const mensajeExito = document.getElementById('mensajeExito');
+    const mensajeError = document.getElementById('mensajeError');
+    const mensajeAdvertencia = document.getElementById('mensajeAdvertencia');
+    
+    mensajeExito.style.display = 'none';
+    mensajeError.style.display = 'none';
+    mensajeAdvertencia.style.display = 'none';
+    
+    if (!num || !archivo) {
+        mensajeAdvertencia.textContent = '⚠️ Escribe el número y selecciona una foto';
+        mensajeAdvertencia.style.display = 'block';
+        return;
+    }
+    
+    try {
+        const ruta = `fotos-corredores/${num}/${Date.now()}_${archivo.name}`;
+        const ref = storage.ref(ruta);
+        await ref.put(archivo);
+        const url = await ref.getDownloadURL();
+        
+        const docRef = db.collection('corredores').doc(num);
+        const doc = await docRef.get();
+        
+        if (doc.exists) {
+            await docRef.update({
+                fotos: firebase.firestore.FieldValue.arrayUnion(url)
+            });
+        } else {
+            await docRef.set({
+                nombre: nombre || `Corredor #${num}`,
+                fotos: [url]
+            });
+        }
+        
+        mensajeExito.style.display = 'block';
+        document.getElementById('numeroCorredor').value = '';
+        document.getElementById('nombreCorredorFoto').value = '';
+        document.getElementById('fotoCorredor').value = '';
+        
+    } catch (error) {
+        console.error('Error subiendo foto:', error);
+        mensajeError.textContent = '❌ Error: ' + error.message;
+        mensajeError.style.display = 'block';
+    }
+}
 
-firebase.initializeApp(firebaseConfig);
-const db = firebase.firestore();
-const storage = firebase.storage();
-const coleccion = db.collection('corredores');
-
-// 🔐 ACCESO ÚNICO DE ADMINISTRADOR
-const USUARIO_ADMIN = "admin";
-const CONTRASENA_ADMIN = "corredores2026";
+// ========== LOGIN ADMIN ==========
+const USUARIO_CORRECTO = "admin";
+const CONTRASENA_CORRECTA = "admin123";
 
 function iniciarSesionAdmin() {
     const usuario = document.getElementById('usuarioAdmin').value.trim();
-    const contrasena = document.getElementById('contrasenaAdmin').value.trim();
+    const pass = document.getElementById('contrasenaAdmin').value.trim();
     const error = document.getElementById('errorLoginAdmin');
     const pantallaLogin = document.getElementById('pantallaLoginAdmin');
     const contenido = document.getElementById('contenidoAdmin');
-
-    if (usuario === USUARIO_ADMIN && contrasena === CONTRASENA_ADMIN) {
+    
+    if (usuario === USUARIO_CORRECTO && pass === CONTRASENA_CORRECTA) {
+        error.style.display = 'none';
         pantallaLogin.style.display = 'none';
         contenido.style.display = 'block';
-        error.style.display = 'none';
     } else {
         error.style.display = 'block';
     }
 }
 
 function cerrarSesionAdmin() {
-    document.getElementById('contenidoAdmin').style.display = 'none';
     document.getElementById('pantallaLoginAdmin').style.display = 'block';
+    document.getElementById('contenidoAdmin').style.display = 'none';
     document.getElementById('usuarioAdmin').value = '';
     document.getElementById('contrasenaAdmin').value = '';
     document.getElementById('errorLoginAdmin').style.display = 'none';
-    document.getElementById('respuestaPago').style.display = 'none';
 }
 
-// ===== REGISTRAR PAGO Y ENVIAR CORREO =====
+// ========== REGISTRAR PAGO Y ENVIAR CORREO ==========
 async function registrarPago() {
     const nombre = document.getElementById('nombrePagador').value.trim();
     const correo = document.getElementById('correoDestinatario').value.trim();
@@ -602,201 +685,62 @@ async function registrarPago() {
     const respuesta = document.getElementById('respuestaPago');
     
     respuesta.style.display = 'none';
-
+    
     if (!nombre || !correo || !numero) {
-        respuesta.textContent = '⚠️ Completa todos los campos';
+        respuesta.textContent = '⚠️ Completa los campos obligatorios';
         respuesta.style.color = '#ffcc00';
-        respuesta.style.background = 'rgba(255,204,0,0.1)';
         respuesta.style.display = 'block';
         return;
     }
-
+    
     try {
         let urlComprobante = '';
         
+        // Subir comprobante si existe
         if (archivo) {
-            const nombreArchivo = `comprobante-${numero}-${Date.now()}-${archivo.name}`;
-            const refArchivo = storage.ref(`comprobantes/${numero}/${nombreArchivo}`);
-            await refArchivo.put(archivo);
-            urlComprobante = await refArchivo.getDownloadURL();
+            const ruta = `comprobantes/${Date.now()}_${archivo.name}`;
+            const ref = storage.ref(ruta);
+            await ref.put(archivo);
+            urlComprobante = await ref.getDownloadURL();
         }
-
+        
+        // Guardar en Firestore
         await db.collection('pagos').add({
-            nombre: nombre,
-            correo: correo,
-            numero: numero,
+            nombre,
+            correo,
+            numeroCorredor: numero,
             comprobante: urlComprobante,
-            fecha: firebase.firestore.FieldValue.serverTimestamp(),
-            monto: 350
+            fecha: firebase.firestore.Timestamp.now()
         });
-
-        // Enviar correo de confirmación
+        
+        // Enviar correo con EmailJS
         await emailjs.send("service_33yvnk", "template_oh99qor", {
-            to_name: nombre,
-            to_email: correo,
+            nombre,
+            correo,
             numero_corredor: numero,
-            monto: "$350.00 MXN"
+            comprobante: urlComprobante || 'No se adjuntó comprobante'
         });
-
+        
         respuesta.textContent = '✅ ¡Pago registrado y correo enviado correctamente!';
         respuesta.style.color = '#00ff99';
-        respuesta.style.background = 'rgba(0,255,150,0.1)';
         respuesta.style.display = 'block';
-
+        
         // Limpiar campos
         document.getElementById('nombrePagador').value = '';
         document.getElementById('correoDestinatario').value = '';
         document.getElementById('numCorredorPago').value = '';
         document.getElementById('comprobantePago').value = '';
-
-        setTimeout(() => respuesta.style.display = 'none', 8000);
-
+        
     } catch (error) {
-        console.error('❌ Error:', error);
+        console.error('Error:', error);
         respuesta.textContent = '❌ Error: ' + error.message;
         respuesta.style.color = '#ff6b6b';
-        respuesta.style.background = 'rgba(255,107,107,0.1)';
         respuesta.style.display = 'block';
     }
 }
 
-async function subirFoto() {
-    const num = parseInt(document.getElementById('numeroCorredor').value);
-    const nombreCorredor = document.getElementById('nombreCorredorFoto').value.trim();
-    const archivo = document.getElementById('fotoCorredor').files[0];
-    const mensajeExito = document.getElementById('mensajeExito');
-    const mensajeError = document.getElementById('mensajeError');
-    const mensajeAdvertencia = document.getElementById('mensajeAdvertencia');
-    const mensajeCargando = document.getElementById('mensajeCargando');
-
-    mensajeExito.style.display = 'none';
-    mensajeError.style.display = 'none';
-    mensajeAdvertencia.style.display = 'none';
-    mensajeCargando.style.display = 'none';
-
-    if (!num || num <= 0) { 
-        mensajeError.textContent = '⚠️ Escribe un número válido del corredor';
-        mensajeError.style.display = 'block';
-        return; 
-    }
-    if (!archivo) { 
-        mensajeError.textContent = '⚠️ Selecciona una foto primero';
-        mensajeError.style.display = 'block';
-        return; 
-    }
-    if (!archivo.type.startsWith('image/')) {
-        mensajeError.textContent = '⚠️ El archivo debe ser una imagen (.jpg, .png, etc.)';
-        mensajeError.style.display = 'block';
-        return;
-    }
-    if (archivo.size > 5 * 1024 * 1024) {
-        mensajeError.textContent = '⚠️ La imagen es muy pesada. Máximo 5MB';
-        mensajeError.style.display = 'block';
-        return;
-    }
-
-    mensajeCargando.style.display = 'block';
-
-    try {
-        const nombreArchivo = `corredor-${num}-${Date.now()}-${archivo.name}`;
-        const refStorage = storage.ref(`corredores/${num}/${nombreArchivo}`);
-        await refStorage.put(archivo);
-        const urlFoto = await refStorage.getDownloadURL();
-
-        const snapshot = await coleccion.where('numero', '==', num).get();
-
-        if (snapshot.empty) {
-            await coleccion.add({
-                numero: num,
-                nombre: nombreCorredor || `Corredor ${num}`,
-                galeria: [urlFoto],
-                creado: firebase.firestore.FieldValue.serverTimestamp()
-            });
-        } else {
-            const doc = snapshot.docs[0];
-            const galeria = doc.data().galeria || [];
-            await doc.ref.update({ galeria: [...galeria, urlFoto] });
-        }
-
-        mensajeCargando.style.display = 'none';
-        mensajeExito.style.display = 'block';
-        
-        document.getElementById('numeroCorredor').value = '';
-        document.getElementById('nombreCorredorFoto').value = '';
-        document.getElementById('fotoCorredor').value = '';
-
-        setTimeout(() => mensajeExito.style.display = 'none', 5000);
-
-    } catch (error) {
-        console.error('❌ Error:', error.code, error.message);
-        mensajeCargando.style.display = 'none';
-        
-        if (error.code === 'storage/unauthorized' || error.code === 'permission-denied') {
-            mensajeAdvertencia.textContent = '🔒 Revisa las reglas de Firebase Storage';
-            mensajeAdvertencia.style.display = 'block';
-        } else {
-            mensajeError.textContent = '❌ Error: ' + error.message;
-            mensajeError.style.display = 'block';
-        }
-    }
-}
-
-async function buscarCorredor() {
-    const num = parseInt(document.getElementById('numCorredor').value);
-    const tarjeta = document.getElementById('tarjeta');
-    const noEncontrado = document.getElementById('noEncontrado');
-    const galeria = document.getElementById('fotosGaleria');
-
-    tarjeta.style.display = 'none';
-    noEncontrado.style.display = 'none';
-    galeria.innerHTML = '';
-
-    if (!num || num <= 0) {
-        noEncontrado.innerHTML = '⚠️ Escribe un número válido';
-        noEncontrado.style.display = 'block';
-        return;
-    }
-
-    try {
-        const snapshot = await coleccion.where('numero', '==', num).get();
-
-        if (snapshot.empty) {
-            noEncontrado.innerHTML = '😕 No hay ningún corredor con ese número.<br>Verifica que el número sea correcto.';
-            noEncontrado.style.display = 'block';
-            return;
-        }
-
-        const datos = snapshot.docs[0].data();
-        document.getElementById('nombreCorredor').textContent = datos.nombre || `Corredor ${num}`;
-        document.getElementById('mostrarNumero').textContent = num;
-
-        const fotos = datos.galeria || [];
-        
-        if (fotos.length === 0) {
-            galeria.innerHTML = '<p style="text-align:center; opacity:0.7;">📷 Aún no hay fotos para este corredor</p>';
-        } else {
-            fotos.forEach((url, i) => {
-                const div = document.createElement('div');
-                const img = document.createElement('img');
-                img.src = url;
-                img.alt = `Foto ${i + 1}`;
-                div.appendChild(img);
-                galeria.appendChild(div);
-            });
-        }
-
-        tarjeta.style.display = 'block';
-
-    } catch (error) {
-        console.error('❌ Error:', error);
-        noEncontrado.innerHTML = '❌ Error al buscar: ' + error.message;
-        noEncontrado.style.display = 'block';
-    }
-}
-
-// Inicializar carrito al cargar
-cargarCarritoStorage();
-actualizarCarrito();
+// Inicializar contador al cargar
+actualizarContador();
 </script>
 
 </body>
