@@ -4,9 +4,10 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>🏃 Encuentra a tu Corredor</title>
-    <!-- Firebase -->
+    <!-- Firebase - AGREGAMOS Storage -->
     <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-app-compat.js"></script>
     <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-storage-compat.js"></script>
     
     <style>
         * { margin: 0; padding: 0; box-sizing: border-box; font-family: Arial, sans-serif; }
@@ -59,7 +60,7 @@
             margin-bottom: 20px;
             font-size: 1.3rem;
         }
-        input#numCorredor, input#numeroCorredor, input#nombreArchivo, input#nombreCorredor, input#correoCorredor {
+        input#numCorredor, input#numeroCorredor, input#nombreCorredor, input#correoCorredor {
             font-size: 1.2rem;
             text-align: center;
             padding: 15px !important;
@@ -72,11 +73,23 @@
             margin: 8px 0;
         }
 
+        input[type="file"] {
+            background: transparent;
+            color: #fff;
+            border: none;
+            padding: 10px;
+            cursor: pointer;
+        }
+
         .agregar-foto label {
             display: block;
             margin-top: 15px;
             font-weight: bold;
             color: #fff;
+            text-align: left;
+            max-width: 400px;
+            margin-left: auto;
+            margin-right: auto;
         }
         
         /* 🔐 INICIO DE SESIÓN DENTRO DE LA SECCIÓN */
@@ -358,7 +371,7 @@
         </div>
     </div>
 
-    <!-- 📸 AGREGAR FOTO — HASTA ABAJO, CON INICIO DE SESIÓN DENTRO -->
+    <!-- 📸 AGREGAR FOTO — AHORA CON FIREBASE STORAGE -->
     <div class="agregar-foto">
         <h3>📸 Agregar Foto de Corredor</h3>
         
@@ -376,20 +389,24 @@
             <label>Número del Corredor:</label>
             <input type="number" id="numeroCorredor" placeholder="Ej: 1" min="1">
             
-            <label>📁 Nombre del archivo en GitHub:</label>
-            <input type="text" id="nombreArchivo" placeholder="Ej: foto-corredor-1.jpg">
+            <label>Nombre del Corredor (si es nuevo):</label>
+            <input type="text" id="nombreCorredorFoto" placeholder="Ej: Juan Pérez">
+            
+            <label>📸 Seleccionar Foto desde tu dispositivo:</label>
+            <input type="file" id="fotoCorredor" accept="image/*">
             
             <br>
-            <button onclick="agregarFoto()">✅ Agregar Foto</button>
+            <button onclick="subirFoto()">📤 Subir Foto</button>
             <button class="btn-cerrar" onclick="cerrarSesion()">Cerrar Sesión</button>
             
             <p class="instruccion">
-                💡 Primero sube la imagen a la carpeta <strong>fotos-corredores</strong> en tu repositorio de GitHub.<br>
-                Luego copia el nombre completo del archivo y pégalo arriba.
+                💡 Selecciona la foto desde tu computadora o celular y pulsa "Subir Foto".<br>
+                La foto se subirá automáticamente a Firebase.
             </p>
             
-            <p id="mensajeExito" class="exito">✅ ¡Foto agregada correctamente!</p>
+            <p id="mensajeExito" class="exito">✅ ¡Foto subida correctamente!</p>
             <p id="mensajeError" class="exito error" style="display:none;"></p>
+            <p id="mensajeCargando" class="exito" style="display:none; background:rgba(255,204,0,0.1); color:#ffcc00;">⏳ Subiendo foto... Por favor espera</p>
         </div>
     </div>
 </div>
@@ -408,7 +425,8 @@
             Beneficiario: JORDANA VELAZQUEZ LOPEZ
         </div>
         
-        <button class="btn-pagar" onclick="alert('✅ ¡Gracias por tu inscripción! Envíanos tu comprobante por WhatsApp y confirma tu número de corredor.');">✅ Ya realicé mi pago</button>
+        <button class="btn-pagar" onclick="alert('✅ ¡Gracias por tu inscripción! Envíanos tu comprobante por WhatsApp y confirma tu número de corred
+ción de corredor.';">✅ Ya realicé mi pago</button>
         <button class="btn-cerrar-modal" onclick="cerrarCarrito()">Cerrar</button>
         <button class="btn-eliminar" style="width:100%;" onclick="vaciarCarrito()">Vaciar Carrito</button>
     </div>
@@ -433,8 +451,7 @@ function cargarCarritoStorage(){
 }
 
 function actualizarCarrito(){
-    document.getElementById('contador-carrito').textContent =
-    carrito.length;
+    document.getElementById('contador-carrito').textContent = carrito.length;
 }
 
 function agregarInscripcion(){
@@ -454,10 +471,9 @@ function agregarInscripcion(){
         precio: PRECIO_INSCRIPCION 
     });
     
-    guardarCarritoStorage(); // 💾 Guardar al agregar
+    guardarCarritoStorage();
     actualizarCarrito();
     
-    // Limpiar campos
     document.getElementById('nombreCorredor').value = '';
     document.getElementById('correoCorredor').value = '';
     document.getElementById('numCorredorInscripcion').value = '';
@@ -503,7 +519,7 @@ function cerrarCarrito(){
 
 function eliminarDelCarrito(indice){
     carrito.splice(indice, 1);
-    guardarCarritoStorage(); // 💾 Guardar al eliminar
+    guardarCarritoStorage();
     actualizarCarrito();
     abrirCarrito();
 }
@@ -511,7 +527,7 @@ function eliminarDelCarrito(indice){
 function vaciarCarrito(){
     if(confirm('¿Seguro que quieres vaciar el carrito?')){
         carrito = [];
-        guardarCarritoStorage(); // 💾 Guardar al vaciar
+        guardarCarritoStorage();
         actualizarCarrito();
         abrirCarrito();
     }
@@ -559,57 +575,76 @@ const firebaseConfig = {
 
 firebase.initializeApp(firebaseConfig);
 const db = firebase.firestore();
+const storage = firebase.storage();
 const coleccion = db.collection('corredores');
 
-// ===== AGREGAR FOTO =====
-async function agregarFoto() {
+// 📸 SUBIR FOTO A FIREBASE STORAGE
+async function subirFoto() {
     const num = parseInt(document.getElementById('numeroCorredor').value);
-    const nombreArchivo = document.getElementById('nombreArchivo').value.trim();
+    const nombreCorredor = document.getElementById('nombreCorredorFoto').value.trim();
+    const archivo = document.getElementById('fotoCorredor').files[0];
     const mensajeExito = document.getElementById('mensajeExito');
     const mensajeError = document.getElementById('mensajeError');
+    const mensajeCargando = document.getElementById('mensajeCargando');
 
     mensajeExito.style.display = 'none';
     mensajeError.style.display = 'none';
+    mensajeCargando.style.display = 'none';
 
     if (!num || num <= 0) { 
         mensajeError.textContent = '⚠️ Escribe un número válido del corredor';
         mensajeError.style.display = 'block';
         return; 
     }
-    if (!nombreArchivo) { 
-        mensajeError.textContent = '⚠️ Escribe el nombre del archivo';
+    if (!archivo) { 
+        mensajeError.textContent = '⚠️ Selecciona una foto primero';
         mensajeError.style.display = 'block';
         return; 
     }
 
-    const urlFoto = `https://tonomarcp76-hash.github.io/corredores-deportivos/fotos-corredores/${nombreArchivo}`;
-    console.log('📷 URL:', urlFoto);
+    mensajeCargando.style.display = 'block';
 
     try {
+        // 1. Subir imagen a Firebase Storage
+        const nombreArchivo = `corredor-${num}-${Date.now()}`;
+        const refStorage = storage.ref(`corredores/${nombreArchivo}`);
+        await refStorage.put(archivo);
+        const urlFoto = await refStorage.getDownloadURL();
+        
+        console.log('✅ Foto subida:', urlFoto);
+
+        // 2. Guardar en Firestore
         const existe = await coleccion.where('numero', '==', num).get();
 
         if (existe.empty) {
+            // Crear nuevo documento
             await coleccion.add({
                 numero: num,
-                nombre: `Corredor ${num}`,
+                nombre: nombreCorredor || `Corredor ${num}`,
                 galeria: [urlFoto],
                 creado: firebase.firestore.FieldValue.serverTimestamp()
             });
         } else {
+            // Actualizar existente
             const docRef = existe.docs[0].ref;
             const datos = existe.docs[0].data();
             const galeria = datos.galeria || [];
             await docRef.update({ galeria: [...galeria, urlFoto] });
         }
 
+        mensajeCargando.style.display = 'none';
         mensajeExito.style.display = 'block';
+        
+        // Limpiar formulario
         document.getElementById('numeroCorredor').value = '';
-        document.getElementById('nombreArchivo').value = '';
+        document.getElementById('nombreCorredorFoto').value = '';
+        document.getElementById('fotoCorredor').value = '';
 
         setTimeout(() => { mensajeExito.style.display = 'none'; }, 4000);
 
     } catch (error) {
         console.error('❌ Error:', error);
+        mensajeCargando.style.display = 'none';
         mensajeError.textContent = '❌ Error: ' + error.message;
         mensajeError.style.display = 'block';
     }
@@ -664,7 +699,7 @@ async function buscarCorredor() {
                 };
                 
                 img.onerror = function() {
-                    console.warn(`⚠️ No se pudo cargar la foto ${i + 1}: ${url}`);
+                    console.warn(`⚠️ No se pudo cargar la foto ${i + 1}`);
                 };
             });
         }
@@ -684,5 +719,6 @@ cargarCarritoStorage();
 
 </body>
 </html>
+
 
 
