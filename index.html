@@ -421,23 +421,21 @@
             <input type="text" id="nombrePagador" placeholder="Nombre completo">
             
             <label>Correo del Corredor:</label>
-            <input type="email" id="correoDestinatario" placeholder="correo@ejemplo.com">
-            
-            <label>Número de Corredor:</label>
-            <input type="number" id="numCor
-CorredorPago" placeholder="Tu número" min="1">
-            
-            <label>📎 Subir comprobante de pago (foto):</label>
-            <input type="file" id="comprobantePago" accept="image/*,.pdf">
-            
-            <br>
-            <button class="btn-enviar-pago" onclick="registrarPago()">✅ Registrar y Enviar Confirmación</button>
-            
-            <p id="respuestaPago" class="exito"></p>
+            <input type="email" id="correo
+<label>Número de Corredor:</label>
+<input type="number" id="numCorredorPago" placeholder="Tu número" min="1">
 
-            <button class="btn-cerrar" onclick="cerrarSesionAdmin()" style="margin-top:20px;">Cerrar Sesión</button>
-        </div>
-    </div>
+<label>📎 Subir comprobante de pago (foto):</label>
+<input type="file" id="comprobantePago" accept="image/*,.pdf">
+
+<br>
+<button class="btn-enviar-pago" onclick="registrarPago()">✅ Registrar y Enviar Confirmación</button>
+
+<p id="respuestaPago" class="exito"></p>
+
+<button class="btn-cerrar" onclick="cerrarSesionAdmin()" style="margin-top:20px;">Cerrar Sesión</button>
+</div>
+</div>
 </div>
 
 <div class="modal-carrito" id="modalCarrito">
@@ -576,7 +574,6 @@ function iniciarSesionAdmin() {
     const error = document.getElementById('errorLoginAdmin');
     const pantallaLogin = document.getElementById('pantallaLoginAdmin');
     const contenido = document.getElementById('contenidoAdmin');
-
 
     if (usuario === USUARIO_ADMIN && contrasena === CONTRASENA_ADMIN) {
         pantallaLogin.style.display = 'none';
@@ -800,7 +797,6 @@ async function buscarCorredor() {
 // Inicializar carrito al cargar
 cargarCarritoStorage();
 actualizarCarrito();
-
 </script>
 
 </body>
