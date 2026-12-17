@@ -210,6 +210,12 @@
     nombreInput.addEventListener('input', actualizarVista);
     numeroInput.addEventListener('input', actualizarVista);
 
+    // Validar formato de correo
+    function esCorreoValido(correo) {
+        const regex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+        return regex.test(correo);
+    }
+
     // Enviar correo
     btnEnviar.addEventListener('click', async function() {
         const nombre = nombreInput.value.trim();
@@ -225,6 +231,14 @@
         if (!nombre || !correo || !numero) {
             mensaje.textContent = '⚠️ Por favor llena todos los campos';
             mensaje.className = 'mensaje error';
+            mensaje.style.display = 'block';
+            return;
+        }
+
+        if (!esCorreoValido(correo)) {
+            mensaje.textContent = '⚠️ Por favor escribe un correo válido';
+            mensaje.className = 'mensaje error';
+            mensaje.style.display = 'block';
             return;
         }
 
@@ -234,9 +248,7 @@
         mensaje.style.display = 'none';
 
         try {
-            // 👇 REEMPLAZA "template_o3a541a" POR TU NUEVO ID DE PLANTILLA
             const respuesta = await emailjs.send("service_sfli4o7", "template_o3a541a", {
-
                 nombre: nombre,
                 numero: numero,
                 fecha: fecha,
@@ -245,6 +257,7 @@
 
             mensaje.textContent = '✅ ¡Correo enviado con éxito!';
             mensaje.className = 'mensaje exito';
+            mensaje.style.display = 'block';
 
             // Limpiar formulario
             nombreInput.value = '';
@@ -253,9 +266,10 @@
             actualizarVista();
 
         } catch (error) {
-            console.error('Error:', error);
-            mensaje.innerHTML = '❌ No se pudo enviar. Revisa tu conexión y la configuración de EmailJS.<br><small>Error: ' + (error.text || error.message || 'Desconocido') + '</small>';
+            console.error('Error completo:', error);
+            mensaje.innerHTML = '❌ No se pudo enviar el correo.<br><small>Detalles: ' + (error.text || error.message || 'Error desconocido') + '</small>';
             mensaje.className = 'mensaje error';
+            mensaje.style.display = 'block';
         } finally {
             btnEnviar.disabled = false;
             btnEnviar.textContent = '📧 Enviar Correo de Confirmación';
@@ -265,3 +279,4 @@
 
 </body>
 </html>
+
