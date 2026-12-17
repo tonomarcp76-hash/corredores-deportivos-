@@ -431,17 +431,13 @@
         
         <button class="btn-pagar" onclick="alert('✅ ¡Gracias por tu pago! Envíanos tu comprobante por WhatsApp');">✅ Ya realicé mi pago</button>
         <button class="btn-cerrar-modal" onclick="cerrarCarrito()">Cerrar</button>
-        <button class="btn-eliminar" style="width:100%;" onclick="vaciarCarrito()">Vaciar Carrito</button>
+        <button class="btn-eliminar" style="
+width:100%;" onclick="vaciarCarrito()">Vaciar Carrito</button>
     </div>
 </div>
 
 <script>
 let carrito = [];
-const PRECIO_INSCRIPCION = 3
-// ==========================================
-// PARTE RESTANTE DEL CÓDIGO
-// ==========================================
-
 const PRECIO_INSCRIPCION = 350;
 const PRECIO_FOTO = 150;
 
@@ -750,7 +746,7 @@ async function buscarCorredor() {
                 div.className = 'foto-item';
                 div.innerHTML = `
                     <img src="${url}" alt="Foto ${i + 1}" loading="lazy">
-                    <button class="btn-comprar-foto" onclick="agregarFotoAlCarrito('${nombreCorredor}', ${num}, '${url.replace(/'/g, "\\'")}')">🛒 Comprar esta foto — $${PRECIO_FOTO} MXN</button>
+                    <button class="btn-comprar-foto" onclick="agregarFotoAlCarrito('${nombreCorredor.replace(/'/g, "\\'")}', ${num}, '${url.replace(/'/g, "\\'")}')">🛒 Comprar esta foto — $${PRECIO_FOTO} MXN</button>
                 `;
                 galeria.appendChild(div);
             });
@@ -772,6 +768,3 @@ actualizarCarrito();
 
 </body>
 </html>
-
-
-
