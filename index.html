@@ -171,18 +171,28 @@
         }
         .fotos { 
             display: grid; 
-            grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); 
+            grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); 
             gap: 20px; 
         }
-        .fotos img {
+        .foto-item{
+            background:rgba(255,255,255,0.08);
+            padding:12px;
+            border-radius:12px;
+            text-align:center;
+        }
+        .foto-item img {
             width: 100%; 
-            height: auto;
-            max-height: 400px;
-            object-fit: contain; 
+            height: 220px;
+            object-fit: cover; 
             border-radius: 10px;
             transition: transform 0.3s;
         }
-        .fotos img:hover { transform: scale(1.05); }
+        .foto-item img:hover { transform: scale(1.05); }
+        .btn-comprar-foto{
+            margin-top:10px;
+            width:100%;
+            padding:8px;
+        }
         
         .mensaje { 
             display: none; 
@@ -261,6 +271,13 @@
             border-bottom:1px solid rgba(255,255,255,0.1);
             align-items:center;
         }
+        .item-carrito img{
+            width:60px;
+            height:60px;
+            object-fit:cover;
+            border-radius:6px;
+            margin-right:10px;
+        }
         .btn-eliminar {
             background:#ff6b6b;
             padding:6px 12px;
@@ -306,7 +323,7 @@
     <header>
         <h1>🏃 ENCUENTRA A TU CORREDOR</h1>
         <p>Escribe tu número y ve tus fotos</p>
-        <div class="boton-carrito" onclick="abrirCarrito()">🛒 Inscripciones (<span id="contador-carrito">0</span>)</div>
+        <div class="boton-carrito" onclick="abrirCarrito()">🛒 Carrito (<span id="contador-carrito">0</span>)</div>
     </header>
 
     <div class="buscador">
@@ -318,7 +335,7 @@
     </div>
 
     <div class="inscripcion">
-        <h3>📝 CORREDOR</h3>
+        <h3>📝 INSCRIPCIÓN</h3>
         <input type="text" id="nombreCorredor" placeholder="Tu nombre completo">
         <input type="email" id="correoCorredor" placeholder="Tu correo electrónico">
         <input type="number" id="numCorredorInscripcion" placeholder="Tu número de corredor" min="1">
@@ -330,12 +347,12 @@
     <div id="tarjeta" class="tarjeta-corredor">
         <div class="info-principal">
             <div class="datos">
-                <h2 id="nombreCorredor"></h2>
+                <h2 id="nombreCorredorMostrar"></h2>
                 <p><strong>Número:</strong> <span id="mostrarNumero"></span></p>
             </div>
         </div>
         <div class="galeria">
-            <h3>📸 Fotos del Corredor</h3>
+            <h3>📸 Fotos del Corredor — $150 MXN cada una</h3>
             <div id="fotosGaleria" class="fotos"></div>
         </div>
     </div>
@@ -401,7 +418,7 @@
 
 <div class="modal-carrito" id="modalCarrito">
     <div class="contenido-carrito">
-        <h3>🛒 Tu Carrito de Inscripciones</h3>
+        <h3>🛒 Tu Carrito</h3>
         <div id="listaCarrito"></div>
         <div class="total-carrito">Total: $<span id="totalCarrito">0</span> MXN</div>
         
@@ -412,7 +429,7 @@
             Beneficiario: JORDANA VELAZQUEZ LOPEZ
         </div>
         
-        <button class="btn-pagar" onclick="alert('✅ ¡Gracias por tu inscripción! Envíanos tu comprobante por WhatsApp y confirma tu número de corredor.');">✅ Ya realicé mi pago</button>
+        <button class="btn-pagar" onclick="alert('✅ ¡Gracias por tu pago! Envíanos tu comprobante por WhatsApp');">✅ Ya realicé mi pago</button>
         <button class="btn-cerrar-modal" onclick="cerrarCarrito()">Cerrar</button>
         <button class="btn-eliminar" style="width:100%;" onclick="vaciarCarrito()">Vaciar Carrito</button>
     </div>
@@ -420,14 +437,16 @@
 
 <script>
 let carrito = [];
+const PRECIO_INSCRIPCION = 3
+// ==========================================
+// PARTE RESTANTE DEL CÓDIGO
+// ==========================================
+
 const PRECIO_INSCRIPCION = 350;
+const PRECIO_FOTO = 150;
 
 function guardarCarritoStorage(){
     localStorage.setItem('carritoCorredores', JSON.stringify(carrito));
-}
-
-function cargarCarritoStorage(){
-    const guardado = localStorage.getItem('carritoCorredores', JSON.stringify(carrito));
 }
 
 function cargarCarritoStorage(){
@@ -452,9 +471,10 @@ function agregarInscripcion(){
     }
 
     carrito.push({ 
-        nombre, 
-        correo, 
-        numero, 
+        tipo: 'inscripcion',
+        nombre: nombre, 
+        correo: correo, 
+        numero: numero, 
         precio: PRECIO_INSCRIPCION 
     });
     
@@ -466,6 +486,19 @@ function agregarInscripcion(){
     document.getElementById('numCorredorInscripcion').value = '';
     
     alert('✅ ¡Inscripción agregada al carrito!');
+}
+
+function agregarFotoAlCarrito(nombreCorredor, numeroCorredor, urlFoto){
+    carrito.push({
+        tipo: 'foto',
+        nombre: nombreCorredor,
+        numero: numeroCorredor,
+        imagen: urlFoto,
+        precio: PRECIO_FOTO
+    });
+    guardarCarritoStorage();
+    actualizarCarrito();
+    alert('✅ Foto agregada al carrito — $' + PRECIO_FOTO + ' MXN');
 }
 
 function abrirCarrito(){
@@ -481,18 +514,35 @@ function abrirCarrito(){
     } else {
         carrito.forEach((item, indice) => {
             total += item.precio;
-            lista.innerHTML += `
-                <div class="item-carrito">
-                    <div>
-                        <strong>${item.nombre}</strong><br>
-                        <small>#${item.numero} — ${item.correo}</small>
+            
+            if(item.tipo === 'inscripcion'){
+                lista.innerHTML += `
+                    <div class="item-carrito">
+                        <div>
+                            <strong>📝 Inscripción — ${item.nombre}</strong><br>
+                            <small>#${item.numero} — ${item.correo}</small>
+                        </div>
+                        <div>
+                            <div>$${item.precio.toLocaleString('es-MX')} MXN</div>
+                            <button class="btn-eliminar" onclick="eliminarDelCarrito(${indice})">✕</button>
+                        </div>
                     </div>
-                    <div>
-                        <div>$${item.precio.toLocaleString('es-MX')} MXN</div>
-                        <button class="btn-eliminar" onclick="eliminarDelCarrito(${indice})">✕</button>
+                `;
+            } else if(item.tipo === 'foto'){
+                lista.innerHTML += `
+                    <div class="item-carrito">
+                        <img src="${item.imagen}" alt="Foto">
+                        <div>
+                            <strong>📸 Foto — ${item.nombre}</strong><br>
+                            <small>#${item.numero}</small>
+                        </div>
+                        <div>
+                            <div>$${item.precio.toLocaleString('es-MX')} MXN</div>
+                            <button class="btn-eliminar" onclick="eliminarDelCarrito(${indice})">✕</button>
+                        </div>
                     </div>
-                </div>
-            `;
+                `;
+            }
         });
     }
     
@@ -685,7 +735,9 @@ async function buscarCorredor() {
         }
 
         const datos = snapshot.docs[0].data();
-        document.getElementById('nombreCorredor').textContent = datos.nombre || `Corredor ${num}`;
+        const nombreCorredor = datos.nombre || `Corredor ${num}`;
+        
+        document.getElementById('nombreCorredorMostrar').textContent = nombreCorredor;
         document.getElementById('mostrarNumero').textContent = num;
 
         const fotos = datos.galeria || [];
@@ -695,11 +747,11 @@ async function buscarCorredor() {
         } else {
             fotos.forEach((url, i) => {
                 const div = document.createElement('div');
-                const img = document.createElement('img');
-                img.src = url;
-                img.alt = `Foto ${i + 1}`;
-                img.loading = 'lazy';
-                div.appendChild(img);
+                div.className = 'foto-item';
+                div.innerHTML = `
+                    <img src="${url}" alt="Foto ${i + 1}" loading="lazy">
+                    <button class="btn-comprar-foto" onclick="agregarFotoAlCarrito('${nombreCorredor}', ${num}, '${url.replace(/'/g, "\\'")}')">🛒 Comprar esta foto — $${PRECIO_FOTO} MXN</button>
+                `;
                 galeria.appendChild(div);
             });
         }
@@ -720,7 +772,6 @@ actualizarCarrito();
 
 </body>
 </html>
-
 
 
 
