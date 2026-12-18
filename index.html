@@ -1,4 +1,4 @@
-  <!DOCTYPE html>
+ <!DOCTYPE html>
 <html lang="es">
 <head>
     <meta charset="UTF-8">
@@ -292,11 +292,21 @@
             color:#00ffcc;
             margin-top:15px;
         }
-        .datos-pago {
-            background:rgba(0,0,0,0.3);
+        .metodo-pago-opcion {
+            margin: 12px 0;
+            padding: 12px;
+            background: rgba(0,0,0,0.3);
+            border-radius: 8px;
+            cursor: pointer;
+        }
+        .metodo-pago-opcion:hover {
+            border: 1px solid #00ffcc;
+        }
+        .datos-transferencia {
+            background:rgba(0,0,0,0.4);
             padding:15px;
             border-radius:8px;
-            margin:15px 0;
+            margin:12px 0;
             font-size:0.9rem;
         }
         .btn-pagar {
@@ -422,17 +432,35 @@
         <div id="listaCarrito"></div>
         <div class="total-carrito">Total: $<span id="totalCarrito">0</span> MXN</div>
         
-        <div class="datos-pago">
-            <strong>💳 Datos de Transferencia:</strong><br>
-            Banco: MERCADO PAGO<br>
-            CLABE: 722969016264355849<br>
-            Beneficiario: JORDANA VELAZQUEZ LOPEZ
+        <div style="margin-top: 20px;">
+            <h4 style="color:#00ffcc; margin-bottom:12px;">💳 Elige tu método de pago:</h4>
+
+            <div
+            <div class="metodo-pago-opcion" onclick="seleccionarPago('transferencia')" id="opcion-transferencia">
+                <input type="radio" name="metodoPago" id="transferencia" value="transferencia">
+                <label for="transferencia"><strong>🏦 Transferencia Bancaria</strong></label>
+                <div class="datos-transferencia" id="datos-transferencia" style="display:none;">
+                    <strong>Banco:</strong> MERCADO PAGO<br>
+                    <strong>CLABE:</strong> 722969016264355849<br>
+                    <strong>Beneficiario:</strong> JORDANA VELAZQUEZ LOPEZ<br>
+                    <small>⚠️ Después de pagar, envía tu comprobante por WhatsApp</small>
+                </div>
+            </div>
+
+            <div class="metodo-pago-opcion" onclick="seleccionarPago('mercadoPago')" id="opcion-mercadoPago">
+                <input type="radio" name="metodoPago" id="mercadoPago" value="mercadoPago">
+                <label for="mercadoPago"><strong>💳 Tarjeta de Crédito / Débito (Mercado Pago)</strong></label>
+            </div>
+
+            <div class="metodo-pago-opcion" onclick="seleccionarPago('whatsapp')" id="opcion-whatsapp">
+                <input type="radio" name="metodoPago" id="whatsapp" value="whatsapp">
+                <label for="whatsapp"><strong>📱 Confirmar por WhatsApp</strong></label>
+            </div>
         </div>
-        
-        <button class="btn-pagar" onclick="alert('✅ ¡Gracias por tu pago! Envíanos tu comprobante por WhatsApp');">✅ Ya realicé mi pago</button>
+
+        <button class="btn-pagar" onclick="procesarPago()">✅ Confirmar y Pagar</button>
         <button class="btn-cerrar-modal" onclick="cerrarCarrito()">Cerrar</button>
-        <button class="btn-eliminar" style="
-width:100%;" onclick="vaciarCarrito()">Vaciar Carrito</button>
+        <button class="btn-eliminar" style="width:100%;" onclick="vaciarCarrito()">Vaciar Carrito</button>
     </div>
 </div>
 
@@ -440,6 +468,7 @@ width:100%;" onclick="vaciarCarrito()">Vaciar Carrito</button>
 let carrito = [];
 const PRECIO_INSCRIPCION = 350;
 const PRECIO_FOTO = 150;
+let metodoPagoSeleccionado = '';
 
 function guardarCarritoStorage(){
     localStorage.setItem('carritoCorredores', JSON.stringify(carrito));
@@ -454,6 +483,68 @@ function cargarCarritoStorage(){
 
 function actualizarCarrito(){
     document.getElementById('contador-carrito').textContent = carrito.length;
+}
+
+function seleccionarPago(metodo){
+    metodoPagoSeleccionado = metodo;
+    
+    document.getElementById('datos-transferencia').style.display = 'none';
+    
+    if(metodo === 'transferencia'){
+        document.getElementById('datos-transferencia').style.display = 'block';
+    }
+}
+
+function procesarPago(){
+    if(carrito.length === 0){
+        alert('🛒 Tu carrito está vacío');
+        return;
+    }
+
+    if(!metodoPagoSeleccionado){
+        alert('⚠️ Por favor selecciona un método de pago');
+        return;
+    }
+
+    let total = carrito.reduce((suma, item) => suma + item.precio, 0);
+    let mensaje = '¡Hola! Quiero confirmar mi inscripción:%0A%0A';
+    mensaje += '📋 MI PEDIDO:%0A';
+    carrito.forEach(item => {
+        if(item.tipo === 'inscripcion'){
+            mensaje += `📝 Inscripción — ${item.nombre} | #${item.numero}: $${item.precio.toLocaleString()} MXN%0A`;
+        } else {
+            mensaje += `📸 Foto — ${item.nombre} | #${item.numero}: $${item.precio.toLocaleString()} MXN%0A`;
+        }
+    });
+    mensaje += `%0A💰 TOTAL: $${total.toLocaleString()} MXN%0A`;
+    mensaje += `💳 Método: ${metodoPagoSeleccionado === 'transferencia' ? 'Transferencia Bancaria' : metodoPagoSeleccionado === 'mercadoPago' ? 'Tarjeta Mercado Pago' : 'Confirmación por WhatsApp'}%0A%0A`;
+
+    if(metodoPagoSeleccionado === 'transferencia'){
+        alert(`💰 Total a pagar: $${total.toLocaleString()} MXN\n\n🏦 DATOS DE TRANSFERENCIA:\nBanco: MERCADO PAGO\nCLABE: 722969016264355849\nBeneficiario: JORDANA VELAZQUEZ LOPEZ\n\n✅ Después de pagar, envía tu comprobante por WhatsApp. ¡Gracias!`);
+        carrito = [];
+        guardarCarritoStorage();
+        actualizarCarrito();
+        cerrarCarrito();
+    }
+    else if(metodoPagoSeleccionado === 'mercadoPago'){
+        alert(`💰 Total a pagar: $${total.toLocaleString()} MXN\n\n✅ Se abrirá Mercado Pago en una nueva pestaña. ¡Gracias por tu pago!`);
+        window.open("https://link.mercadopago.com.mx/jordifotosports", "_blank");
+        carrito = [];
+        guardarCarritoStorage();
+        actualizarCarrito();
+        cerrarCarrito();
+    }
+    else if(metodoPagoSeleccionado === 'whatsapp'){
+        mensaje += '✅ Quiero confirmar mi inscripción y coordinar el pago. ¡Gracias!';
+        const numeroWhatsApp = '525577488603';
+        const url = `https://wa.me/${numeroWhatsApp}?text=${encodeURIComponent(mensaje)}`;
+        window.open(url, '_blank');
+        carrito = [];
+        guardarCarritoStorage();
+        actualizarCarrito();
+        cerrarCarrito();
+        alert('✅ ¡Gracias! Te estamos redirigiendo a WhatsApp.');
+    }
 }
 
 function agregarInscripcion(){
@@ -504,6 +595,8 @@ function abrirCarrito(){
     
     lista.innerHTML = '';
     let total = 0;
+    metodoPagoSeleccionado = '';
+    document.getElementById('datos-transferencia').style.display = 'none';
     
     if(carrito.length === 0){
         lista.innerHTML = '<p class="vacio">🛒 Tu carrito está vacío</p>';
@@ -733,7 +826,7 @@ async function buscarCorredor() {
         const datos = snapshot.docs[0].data();
         const nombreCorredor = datos.nombre || `Corredor ${num}`;
         
-        document.getElementById('nombreCorredorMostrar').textContent = nombreCorredor;
+        document.getElementById('nombreCorredorMostrar').textContent = nombreCorredor
         document.getElementById('mostrarNumero').textContent = num;
 
         const fotos = datos.galeria || [];
@@ -768,3 +861,4 @@ actualizarCarrito();
 
 </body>
 </html>
+
