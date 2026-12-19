@@ -429,10 +429,9 @@
         
         <div id="pantallaLogin" class="pantalla-login-seccion">
             <h3>🔐 Acceso Restringido</h3>
-            <input type="text" id="usuario" placeholder="Usuario">
-            <input type="password" id="contrasena" placeholder="Contraseña">
+            <input type="password" id="contrasena" placeholder="Escribe la contraseña de acceso">
             <button onclick="iniciarSesion()">Ingresar</button>
-            <p id="mensajeErrorLogin" class="error-login">❌ Usuario o contraseña incorrectos</p>
+            <p id="mensajeErrorLogin" class="error-login">❌ Contraseña incorrecta</p>
         </div>
 
         <div id="contenidoAgregar" class="contenido-agregar">
@@ -452,10 +451,9 @@
             <hr>
             
             <h3 style="color:#00ffcc; margin-bottom:15px;">📸 Todas las Fotos Subidas</h3>
-            <button class="
-<button class="btn-ver-fotos" onclick="cargarTodasLasFotos()">🔄 Cargar Fotos</button>
-<div id="lista-todas-fotos"></div>
-<p id="mensajeCargandoFotos" class="mensaje-cargando" style="display:none;">⏳ Cargando fotos...</p>
+            <button class="btn-ver-fotos" onclick="cargarTodasLasFotos()">🔄 Cargar Fotos</button>
+            <div id="lista-todas-fotos"></
+id="mensajeCargandoFotos" class="mensaje-cargando" style="display:none;">⏳ Cargando fotos...</p>
             
             <p class="instruccion">
                 💡 Selecciona la foto desde tu computadora o celular y pulsa "Subir Foto".<br>
@@ -699,18 +697,16 @@ function vaciarCarrito(){
     }
 }
 
-// 🔐 CREDENCIALES DE ACCESO
-const USUARIO_PERMITIDO = "admin";
+// 🔐 CREDENCIAL DE ACCESO
 const CONTRASENA_PERMITIDA = "corredores2026";
 
 function iniciarSesion() {
-    const usuario = document.getElementById('usuario').value.trim();
     const contrasena = document.getElementById('contrasena').value;
     const errorLogin = document.getElementById('mensajeErrorLogin');
     const pantallaLogin = document.getElementById('pantallaLogin');
     const contenidoAgregar = document.getElementById('contenidoAgregar');
 
-    if (usuario === USUARIO_PERMITIDO && contrasena === CONTRASENA_PERMITIDA) {
+    if (contrasena === CONTRASENA_PERMITIDA) {
         pantallaLogin.style.display = 'none';
         contenidoAgregar.style.display = 'block';
         errorLogin.style.display = 'none';
@@ -722,7 +718,6 @@ function iniciarSesion() {
 function cerrarSesion() {
     document.getElementById('contenidoAgregar').style.display = 'none';
     document.getElementById('pantallaLogin').style.display = 'block';
-    document.getElementById('usuario').value = '';
     document.getElementById('contrasena').value = '';
     document.getElementById('mensajeErrorLogin').style.display = 'none';
 }
@@ -840,7 +835,8 @@ async function subirFoto() {
 // 📸 VER TODAS LAS FOTOS SUBIDAS
 async function cargarTodasLasFotos() {
     const lista = document.getElementById('lista-todas-fotos');
-    const cargando = document.getElementById('mensajeCargandoFotos');
+    const cargando
+ = document.getElementById('mensajeCargandoFotos');
     
     lista.innerHTML = '';
     cargando.style.display = 'block';
@@ -980,5 +976,4 @@ actualizarCarrito();
 
 </body>
 </html>
-
 
