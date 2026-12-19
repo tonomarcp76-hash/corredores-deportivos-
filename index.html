@@ -1,4 +1,4 @@
- <!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="es">
 <head>
     <meta charset="UTF-8">
@@ -325,6 +325,42 @@
         }
         .btn-cerrar-modal:hover { background:rgba(0,255,204,0.1); }
         .vacio { text-align:center; opacity:0.7; padding:20px; }
+        hr { border:none; border-top:1px solid rgba(255,255,255,0.2); margin:30px 0; }
+        #lista-todas-fotos {
+            display:grid;
+            grid-template-columns:repeat(auto-fill,minmax(200px,1fr));
+            gap:15px;
+            margin-top:20px;
+        }
+        .foto-admin-card {
+            background:rgba(255,255,255,0.08);
+            padding:10px;
+            border-radius:8px;
+            text-align:center;
+        }
+        .foto-admin-card img {
+            width:100%;
+            height:150px;
+            object-fit:cover;
+            border-radius:6px;
+        }
+        .btn-ver-fotos {
+            background:#4CAF50;
+            margin-bottom:15px;
+        }
+        .btn-ver-fotos:hover { background:#45a049; }
+        .btn-eliminar-foto {
+            background:#ff6b6b;
+            padding:6px 12px;
+            font-size:0.85rem;
+            margin-top:8px;
+        }
+        .btn-eliminar-foto:hover { background:#ff5252; }
+        .mensaje-cargando {
+            color:#ffcc00;
+            text-align:center;
+            padding:15px;
+        }
     </style>
 </head>
 <body>
@@ -413,6 +449,14 @@
             <button onclick="subirFoto()">📤 Subir Foto</button>
             <button class="btn-cerrar" onclick="cerrarSesion()">Cerrar Sesión</button>
             
+            <hr>
+            
+            <h3 style="color:#00ffcc; margin-bottom:15px;">📸 Todas las Fotos Subidas</h3>
+            <button class="
+<button class="btn-ver-fotos" onclick="cargarTodasLasFotos()">🔄 Cargar Fotos</button>
+<div id="lista-todas-fotos"></div>
+<p id="mensajeCargandoFotos" class="mensaje-cargando" style="display:none;">⏳ Cargando fotos...</p>
+            
             <p class="instruccion">
                 💡 Selecciona la foto desde tu computadora o celular y pulsa "Subir Foto".<br>
                 La foto se subirá automáticamente a Firebase.
@@ -435,7 +479,6 @@
         <div style="margin-top: 20px;">
             <h4 style="color:#00ffcc; margin-bottom:12px;">💳 Elige tu método de pago:</h4>
 
-            <div
             <div class="metodo-pago-opcion" onclick="seleccionarPago('transferencia')" id="opcion-transferencia">
                 <input type="radio" name="metodoPago" id="transferencia" value="transferencia">
                 <label for="transferencia"><strong>🏦 Transferencia Bancaria</strong></label>
@@ -487,9 +530,7 @@ function actualizarCarrito(){
 
 function seleccionarPago(metodo){
     metodoPagoSeleccionado = metodo;
-    
     document.getElementById('datos-transferencia').style.display = 'none';
-    
     if(metodo === 'transferencia'){
         document.getElementById('datos-transferencia').style.display = 'block';
     }
@@ -500,14 +541,13 @@ function procesarPago(){
         alert('🛒 Tu carrito está vacío');
         return;
     }
-
     if(!metodoPagoSeleccionado){
         alert('⚠️ Por favor selecciona un método de pago');
         return;
     }
 
     let total = carrito.reduce((suma, item) => suma + item.precio, 0);
-    let mensaje = '¡Hola! Quiero confirmar mi inscripción:%0A%0A';
+    let mensaje = '¡Hola! Quiero confirmar mi compra:%0A%0A';
     mensaje += '📋 MI PEDIDO:%0A';
     carrito.forEach(item => {
         if(item.tipo === 'inscripcion'){
@@ -535,7 +575,7 @@ function procesarPago(){
         cerrarCarrito();
     }
     else if(metodoPagoSeleccionado === 'whatsapp'){
-        mensaje += '✅ Quiero confirmar mi inscripción y coordinar el pago. ¡Gracias!';
+        mensaje += '✅ Quiero confirmar mi compra y coordinar el pago. ¡Gracias!';
         const numeroWhatsApp = '525577488603';
         const url = `https://wa.me/${numeroWhatsApp}?text=${encodeURIComponent(mensaje)}`;
         window.open(url, '_blank');
@@ -797,6 +837,85 @@ async function subirFoto() {
     }
 }
 
+// 📸 VER TODAS LAS FOTOS SUBIDAS
+async function cargarTodasLasFotos() {
+    const lista = document.getElementById('lista-todas-fotos');
+    const cargando = document.getElementById('mensajeCargandoFotos');
+    
+    lista.innerHTML = '';
+    cargando.style.display = 'block';
+    
+    try {
+        const snapshot = await coleccion.get();
+        
+        if (snapshot.empty) {
+            lista.innerHTML = '<p style="grid-column:1/-1; text-align:center; opacity:0.7;">📷 No hay fotos subidas todavía</p>';
+            cargando.style.display = 'none';
+            return;
+        }
+        
+        snapshot.forEach(doc => {
+            const datos = doc.data();
+            const numero = datos.numero;
+            const nombre = datos.nombre || `Corredor ${numero}`;
+            const galeria = datos.galeria || [];
+            
+            galeria.forEach((urlFoto, indiceFoto) => {
+                const tarjeta = document.createElement('div');
+                tarjeta.className = 'foto-admin-card';
+                tarjeta.innerHTML = `
+                    <img src="${urlFoto}" alt="Foto">
+                    <p style="margin:8px 0; font-size:0.9rem;">#${numero} — ${nombre}</p>
+                    <button class="btn-eliminar-foto" onclick="eliminarFoto('${doc.id}', ${indiceFoto}, '${urlFoto.replace(/'/g, "\\'")}')">🗑️ Eliminar</button>
+                `;
+                lista.appendChild(tarjeta);
+            });
+        });
+        
+        cargando.style.display = 'none';
+        
+    } catch (error) {
+        console.error('❌ Error:', error);
+        cargando.style.display = 'none';
+        lista.innerHTML = '<p style="color:#ff6b6b;">❌ Error al cargar las fotos: ' + error.message + '</p>';
+    }
+}
+
+// 🗑️ ELIMINAR UNA FOTO
+async function eliminarFoto(idDocumento, indiceFoto, urlFoto) {
+    if (!confirm('⚠️ ¿Seguro que quieres eliminar esta foto?\n\nEsta acción NO se puede deshacer.')) {
+        return;
+    }
+    
+    try {
+        const docRef = coleccion.doc(idDocumento);
+        const doc = await docRef.get();
+        const datos = doc.data();
+        const galeria = datos.galeria || [];
+        
+        // Eliminar de la lista
+        galeria.splice(indiceFoto, 1);
+        
+        // Actualizar en Firebase
+        await docRef.update({ galeria: galeria });
+        
+        // Intentar eliminar del Storage
+        try {
+            const refArchivo = storage.refFromURL(urlFoto);
+            await refArchivo.delete();
+        } catch (e) {
+            console.log('⚠️ Foto eliminada de la lista, pero no del almacenamiento');
+        }
+        
+        alert('✅ Foto eliminada correctamente');
+        cargarTodasLasFotos(); // Recargar la lista
+        
+    } catch (error) {
+        console.error('❌ Error:', error);
+        alert('❌ No se pudo eliminar: ' + error.message);
+    }
+}
+
 // 🔍 BUSCAR CORREDOR
 async function buscarCorredor() {
     const num = parseInt(document.getElementById('numCorredor').value);
@@ -826,7 +945,7 @@ async function buscarCorredor() {
         const datos = snapshot.docs[0].data();
         const nombreCorredor = datos.nombre || `Corredor ${num}`;
         
-        document.getElementById('nombreCorredorMostrar').textContent = nombreCorredor
+        document.getElementById('nombreCorredorMostrar').textContent = nombreCorredor;
         document.getElementById('mostrarNumero').textContent = num;
 
         const fotos = datos.galeria || [];
@@ -861,4 +980,5 @@ actualizarCarrito();
 
 </body>
 </html>
+
 
